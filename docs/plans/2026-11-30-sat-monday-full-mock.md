@@ -973,7 +973,7 @@ export function estimateTheta(responses) {
 - [ ] **Step 4: Run the tests to verify they pass**
 
 Run: `node --test tests/irt.test.mjs`
-Expected: PASS, 15 tests, 0 failures.
+Expected: PASS, 14 tests, 0 failures.
 
 If `estimateTheta on an empty or all-pretest vector returns the prior mean` fails on the SD assertion, the prior fallback is not being reached — check that `scoredResponses` filters `scored === false` before the likelihood loop, not after.
 
@@ -1030,7 +1030,7 @@ import assert from "node:assert/strict";
 import {
   EXAM_VERSION, STORAGE_KEY, HISTORY_KEY, SCORE_DISCLAIMER, SECTIONS, SECTION_IDS,
   MODULE_KEYS, BREAK_SECONDS, IRT_LIMITS, BAND_MAPS, PRETEST_SLOTS, RW_SLOTS, MATH_SLOTS,
-  ROUTING, SCALE, EASY_PATH_CEILING_BAND, sectionConfig, moduleKey, slotsFor, totalTimedSeconds,
+  ROUTING, SCALE, EASY_PATH_CEILING, EASY_PATH_CEILING_BAND, sectionConfig, moduleKey, slotsFor, totalTimedSeconds,
 } from "../src/config.js";
 
 test("top-level constants", () => {
@@ -1360,7 +1360,7 @@ The two slot arrays above are shown abbreviated with `// ... slots N through M .
 - [ ] **Step 4: Run the tests to verify they pass**
 
 Run: `node --test tests/config.test.mjs`
-Expected: PASS, 14 tests, 0 failures.
+Expected: PASS, 15 tests, 0 failures.
 
 - [ ] **Step 5: Commit**
 
