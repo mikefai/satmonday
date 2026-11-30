@@ -1,0 +1,337 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#1a2233">
+  <meta name="description" content="SAT Monday: a full-length, adaptive, local-first simulation of the 2026 Digital SAT for classroom practice.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%231a2233'/%3E%3Ctext x='32' y='42' text-anchor='middle' font-family='monospace' font-size='25' font-weight='700' fill='%23FFFFFF'%3EM1%3C/text%3E%3C/svg%3E">
+  <title>SAT Monday — Full-Length 2026 Digital SAT Simulator</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&amp;family=Manrope:wght@400;500;600;700;800&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" integrity="sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+" crossorigin="anonymous">
+  <link rel="stylesheet" href="./styles.css">
+
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" integrity="sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg" crossorigin="anonymous"></script>
+  <script type="module" src="./src/main.js"></script>
+</head>
+<body>
+  <div id="loading-state" class="loading-state" role="status" aria-live="polite">
+    <p class="loading-chip" aria-hidden="true">M1</p>
+    <p class="loading-title">SAT Monday</p>
+    <p class="loading-copy">Loading the full-length simulator — validating question banks and warming up the math renderer.</p>
+  </div>
+
+  <p id="error-banner" class="banner banner-error" role="alert" hidden></p>
+  <p id="warning-banner" class="banner banner-warning" role="status" hidden></p>
+  <div id="live-region" class="visually-hidden" aria-live="polite" aria-atomic="true"></div>
+
+  <noscript>
+    <p class="noscript-message">SAT Monday needs JavaScript and a local HTTP server, because ES modules cannot load from the file system. Enable JavaScript, then run <code>python -m http.server 8000 --bind 127.0.0.1</code> in the repository folder and open <a href="http://127.0.0.1:8000">http://127.0.0.1:8000</a>.</p>
+  </noscript>
+
+  <div id="app-shell" class="app-shell" hidden>
+    <a class="skip-link screen-only" href="#question-stage">Skip to question</a>
+
+    <header class="top-bar screen-only">
+      <div class="top-bar-identity">
+        <h1 class="visually-hidden">SAT Monday — Full-Length 2026 Digital SAT Simulator</h1>
+        <span class="brand-chip" aria-hidden="true">M1</span>
+        <span class="brand-name">SAT Monday</span>
+      </div>
+
+      <div class="top-bar-status" role="group" aria-label="Exam progress">
+        <p class="top-bar-label"><span class="visually-hidden">Section: </span><output id="section-label">—</output></p>
+        <p class="top-bar-label"><span class="visually-hidden">Module: </span><output id="module-label">—</output></p>
+        <p class="top-bar-label"><span class="visually-hidden">Progress: </span><output id="progress-label">—</output></p>
+      </div>
+
+      <div class="top-bar-timer" role="group" aria-label="Timer">
+        <output id="timer-display" class="timer-display" aria-label="Time remaining">--:--</output>
+        <button id="timer-toggle" class="control-button" type="button" aria-pressed="false" aria-controls="timer-display" aria-label="Hide or reveal the clock">Clock</button>
+        <button id="timer-hide" class="control-button projector-hide" type="button" aria-controls="timer-display" aria-label="Hide the timer">Hide timer</button>
+      </div>
+
+      <div class="top-bar-tools" role="toolbar" aria-label="Exam tools">
+        <div class="tool-group" role="group" aria-label="Classroom">
+          <button id="projector-toggle" class="control-button" type="button" aria-pressed="false" aria-label="Toggle classroom projector mode">Projector</button>
+          <button id="teacher-toggle" class="control-button" type="button" aria-pressed="false" aria-expanded="false" aria-controls="teacher-panel" aria-label="Toggle the teacher panel">Teacher</button>
+        </div>
+        <div class="tool-group" role="group" aria-label="Tools">
+          <button id="navigator-toggle" class="control-button" type="button" aria-expanded="false" aria-controls="navigator-panel" aria-label="Open the question navigator">Questions</button>
+          <button id="scratchpad-toggle" class="control-button" type="button" aria-expanded="false" aria-controls="scratchpad-drawer" aria-label="Open the scratchpad">Scratchpad</button>
+          <button id="desmos-toggle" class="control-button" type="button" aria-expanded="false" aria-controls="desmos-drawer" aria-label="Open the graphing calculator">Calculator</button>
+        </div>
+        <div class="tool-group" role="group" aria-label="Reference and output">
+          <button id="reference-toggle" class="control-button" type="button" aria-haspopup="dialog" aria-controls="reference-dialog" aria-label="Open the SAT math reference sheet">Reference</button>
+          <button id="shortcut-toggle" class="control-button projector-hide" type="button" aria-haspopup="dialog" aria-controls="shortcut-dialog" aria-label="Open the keyboard shortcut list">Shortcuts</button>
+          <button id="print-toggle" class="control-button projector-hide" type="button" aria-haspopup="dialog" aria-controls="print-dialog" aria-label="Open print options">Print</button>
+        </div>
+      </div>
+    </header>
+
+    <div class="workspace screen-only">
+      <div class="surfaces">
+        <main id="exam-view" class="exam-view" aria-label="Exam question" hidden>
+          <div class="question-card">
+            <article id="question-stage" class="question-stage" tabindex="-1" aria-labelledby="question-number">
+              <p id="question-number" class="question-number">Question —</p>
+              <p id="question-domain" class="question-domain"></p>
+              <p id="question-topics" class="question-topics"></p>
+              <p id="question-status" class="status-badge">Unanswered</p>
+              <div id="question-content" class="question-content"></div>
+            </article>
+
+            <div id="answer-area" class="answer-area" role="group" aria-label="Answer area"></div>
+
+            <footer class="question-actions">
+              <button id="flag-button" class="control-button" type="button" aria-pressed="false" aria-label="Flag this question for review">⚑ Flag</button>
+              <div class="question-pagination" role="group" aria-label="Question navigation">
+                <button id="prev-button" class="control-button" type="button" aria-label="Previous question">← Previous</button>
+                <button id="next-button" class="control-button" type="button" aria-label="Next question">Next →</button>
+              </div>
+              <button id="submit-button" class="submit-button" type="button" aria-haspopup="dialog" aria-controls="submit-dialog" aria-label="Submit this module">Submit module</button>
+            </footer>
+          </div>
+        </main>
+
+        <section id="welcome-view" class="interstitial" aria-labelledby="welcome-heading" hidden>
+          <p class="eyebrow">Full-length practice exam</p>
+          <h2 id="welcome-heading">SAT Monday — 2026 Digital SAT Simulator</h2>
+          <p class="interstitial-copy">Two Reading and Writing modules and two Math modules, adaptive like the real digital SAT: your Module 1 performance decides whether Module 2 is the harder or the easier route. Plan about 2 hours 14 minutes of timed sections plus a 10-minute break. Everything runs locally in this browser — no account, no network, no data leaves this device.</p>
+          <p id="welcome-disclaimer" class="score-disclaimer" data-score-disclaimer role="note"></p>
+          <button id="begin-button" class="submit-button" type="button" aria-label="Begin the exam">Begin exam</button>
+        </section>
+
+        <section id="routing-view" class="interstitial" aria-labelledby="routing-heading" hidden>
+          <p class="eyebrow">Module 2 assignment</p>
+          <h2 id="routing-heading">Your Module 2 route</h2>
+          <p class="tier-line">Based on your Module 1 performance, your next module is the <output id="routing-tier" class="routing-tier">—</output> route.</p>
+          <p id="routing-explanation" class="interstitial-copy"></p>
+          <button id="routing-continue" class="submit-button" type="button" aria-label="Continue to Module 2">Continue to Module 2</button>
+        </section>
+
+        <section id="break-view" class="interstitial" aria-labelledby="break-heading" hidden>
+          <p class="eyebrow">Between sections</p>
+          <h2 id="break-heading">10-minute break</h2>
+          <p class="interstitial-copy">The Math section begins when the break ends. Break time never comes out of your module clocks.</p>
+          <output id="break-clock" class="break-clock" aria-label="Break time remaining">10:00</output>
+          <button id="break-skip" class="control-button" type="button" aria-label="End the break early and start the Math section">Skip break and start Math</button>
+        </section>
+
+        <main id="results-view" class="results-view" aria-labelledby="results-heading" hidden>
+          <header class="results-header">
+            <p class="eyebrow">Attempt complete</p>
+            <h2 id="results-heading">Your results</h2>
+          </header>
+
+          <section id="results-summary" class="results-summary" aria-label="Score summary">
+            <p class="total-line">Total score <output id="results-total" class="results-total" data-score>—</output></p>
+            <p id="results-disclaimer" class="score-disclaimer" data-score-disclaimer role="note"></p>
+          </section>
+
+          <section class="score-rows" aria-label="Section scores">
+            <div id="rw-score-row" class="score-row" data-section="rw"></div>
+            <div id="math-score-row" class="score-row" data-section="math"></div>
+            <p id="score-confidence" class="score-confidence"></p>
+            <p id="route-cost-note" class="route-cost-note"></p>
+          </section>
+
+          <section class="results-block" aria-labelledby="contribution-heading">
+            <h3 id="contribution-heading">How each item moved your score estimate</h3>
+            <div id="contribution-chart" class="contribution-chart" role="group" aria-labelledby="contribution-heading"></div>
+          </section>
+
+          <section class="results-block" aria-labelledby="information-heading">
+            <h3 id="information-heading">How precisely each item measured you</h3>
+            <div id="information-list" class="information-list" role="group" aria-labelledby="information-heading"></div>
+          </section>
+
+          <section class="results-block" aria-label="Performance by content domain">
+            <h3 class="visually-hidden">Performance by content domain</h3>
+            <div id="domain-bars" class="domain-bars"></div>
+          </section>
+
+          <section class="results-block" aria-labelledby="review-heading">
+            <h3 id="review-heading">Question review</h3>
+            <div id="review-list" class="review-list"></div>
+          </section>
+
+          <button id="new-attempt-button" class="submit-button" type="button" aria-haspopup="dialog" aria-controls="reset-dialog" aria-label="Start a new attempt">Start a new attempt</button>
+        </main>
+      </div>
+
+      <aside id="teacher-panel" class="teacher-panel" aria-labelledby="teacher-heading" hidden>
+        <header class="panel-header">
+          <h2 id="teacher-heading">Teaching ladder</h2>
+          <button id="teacher-close" class="icon-button" type="button" aria-label="Close the teacher panel">✕</button>
+        </header>
+        <div id="teacher-content" class="teacher-content"></div>
+      </aside>
+    </div>
+
+    <aside id="navigator-panel" class="navigator-panel overlay screen-only" aria-labelledby="navigator-heading" hidden>
+      <header class="panel-header">
+        <h2 id="navigator-heading">Questions</h2>
+        <button id="navigator-close" class="icon-button" type="button" aria-label="Close the question navigator">✕</button>
+      </header>
+      <div id="question-nav" class="question-nav" role="group" aria-label="Question navigator"></div>
+      <p id="navigator-summary" class="navigator-summary"></p>
+    </aside>
+
+    <aside id="scratchpad-drawer" class="drawer scratchpad-drawer overlay screen-only" aria-labelledby="scratchpad-heading" hidden>
+      <header class="panel-header drawer-header">
+        <h2 id="scratchpad-heading">Scratchpad</h2>
+        <button id="scratchpad-close" class="icon-button" type="button" aria-label="Close the scratchpad">✕</button>
+      </header>
+      <div class="drawer-toolbar" role="toolbar" aria-label="Scratchpad tools">
+        <button id="scratchpad-undo" class="control-button" type="button" aria-label="Undo the last stroke">Undo</button>
+        <button id="scratchpad-clear" class="control-button" type="button" aria-label="Clear the scratchpad">Clear</button>
+      </div>
+      <div class="drawer-body canvas-body">
+        <canvas id="scratchpad-canvas" width="1200" height="720" aria-label="Scratchpad drawing surface">Your browser does not support the canvas scratchpad.</canvas>
+      </div>
+    </aside>
+
+    <aside id="desmos-drawer" class="drawer desmos-drawer overlay screen-only" aria-labelledby="desmos-heading" hidden>
+      <div id="desmos-resize" class="drawer-resize" role="separator" aria-orientation="vertical" aria-label="Resize the calculator width — arrow keys adjust" tabindex="0"></div>
+      <header class="panel-header drawer-header">
+        <h2 id="desmos-heading">Graphing calculator</h2>
+        <button id="desmos-close" class="icon-button" type="button" aria-label="Close the graphing calculator">✕</button>
+      </header>
+      <div class="drawer-body desmos-body">
+        <p id="desmos-status" class="drawer-status" role="status">The calculator loads the first time you open it.</p>
+        <div id="desmos-container" class="desmos-container"></div>
+      </div>
+    </aside>
+
+    <dialog id="reference-dialog" class="app-dialog reference-dialog screen-only" role="dialog" aria-modal="true" aria-labelledby="reference-heading">
+      <header class="dialog-header">
+        <h2 id="reference-heading">SAT math reference sheet</h2>
+        <form method="dialog">
+          <button class="icon-button" type="submit" aria-label="Close the reference sheet">✕</button>
+        </form>
+      </header>
+      <dl class="dialog-body reference-grid">
+        <div class="reference-item"><dt>Circle equation</dt><dd><span class="math-fallback" data-tex="(x-h)^2+(y-k)^2=r^2" data-display="true">(x − h)² + (y − k)² = r²</span></dd></div>
+        <div class="reference-item"><dt>Circle area</dt><dd><span class="math-fallback" data-tex="A=\pi r^2">A = πr²</span></dd></div>
+        <div class="reference-item"><dt>Circumference</dt><dd><span class="math-fallback" data-tex="C=2\pi r">C = 2πr</span></dd></div>
+        <div class="reference-item"><dt>Triangle area</dt><dd><span class="math-fallback" data-tex="A=\frac{1}{2}bh">A = ½bh</span></dd></div>
+        <div class="reference-item"><dt>Pythagorean theorem</dt><dd><span class="math-fallback" data-tex="a^2+b^2=c^2">a² + b² = c²</span></dd></div>
+        <div class="reference-item"><dt>Rectangle / parallelogram</dt><dd><span class="math-fallback" data-tex="A=bh">A = bh</span></dd></div>
+        <div class="reference-item"><dt>Square</dt><dd><span class="math-fallback" data-tex="A=s^2">A = s²</span></dd></div>
+        <div class="reference-item"><dt>Trapezoid</dt><dd><span class="math-fallback" data-tex="A=\frac{1}{2}(b_1+b_2)h">A = ½(b₁ + b₂)h</span></dd></div>
+        <div class="reference-item"><dt>Prism</dt><dd><span class="math-fallback" data-tex="V=Bh">V = Bh</span></dd></div>
+        <div class="reference-item"><dt>Cylinder</dt><dd><span class="math-fallback" data-tex="V=\pi r^2h">V = πr²h</span></dd></div>
+        <div class="reference-item"><dt>Pyramid</dt><dd><span class="math-fallback" data-tex="V=\frac{1}{3}Bh">V = ⅓Bh</span></dd></div>
+        <div class="reference-item"><dt>Cone</dt><dd><span class="math-fallback" data-tex="V=\frac{1}{3}\pi r^2h">V = ⅓πr²h</span></dd></div>
+        <div class="reference-item"><dt>Sphere</dt><dd><span class="math-fallback" data-tex="V=\frac{4}{3}\pi r^3">V = ⁴⁄₃πr³</span></dd></div>
+        <div class="reference-item"><dt>Distance</dt><dd><span class="math-fallback" data-tex="d=\sqrt{(x_2-x_1)^2+(y_2-y_1)^2}" data-display="true">d = √((x₂ − x₁)² + (y₂ − y₁)²)</span></dd></div>
+        <div class="reference-item"><dt>Midpoint</dt><dd><span class="math-fallback" data-tex="\left(\frac{x_1+x_2}{2},\frac{y_1+y_2}{2}\right)" data-display="true">((x₁ + x₂)⁄2, (y₁ + y₂)⁄2)</span></dd></div>
+        <div class="reference-item"><dt>Slope</dt><dd><span class="math-fallback" data-tex="m=\frac{y_2-y_1}{x_2-x_1}">m = (y₂ − y₁)⁄(x₂ − x₁)</span></dd></div>
+        <div class="reference-item"><dt>30-60-90 triangle</dt><dd><span class="math-fallback" data-tex="1:\sqrt{3}:2">1 : √3 : 2</span><p class="reference-note">Sides opposite 30°, 60°, and 90°.</p></dd></div>
+        <div class="reference-item"><dt>45-45-90 triangle</dt><dd><span class="math-fallback" data-tex="1:1:\sqrt{2}">1 : 1 : √2</span><p class="reference-note">Two equal legs, then the hypotenuse.</p></dd></div>
+      </dl>
+    </dialog>
+
+    <dialog id="shortcut-dialog" class="app-dialog shortcut-dialog screen-only" role="dialog" aria-modal="true" aria-labelledby="shortcut-heading">
+      <header class="dialog-header">
+        <h2 id="shortcut-heading">Keyboard shortcuts</h2>
+        <form method="dialog">
+          <button class="icon-button" type="submit" aria-label="Close the keyboard shortcut list">✕</button>
+        </form>
+      </header>
+      <div class="dialog-body">
+        <dl class="shortcut-list">
+          <div><dt><kbd>Alt</kbd> + <kbd>←</kbd> / <kbd>→</kbd></dt><dd>Previous or next question</dd></div>
+          <div><dt><kbd>1</kbd>–<kbd>4</kbd></dt><dd>Select a multiple-choice answer</dd></div>
+          <div><dt><kbd>Shift</kbd> + <kbd>1</kbd>–<kbd>4</kbd></dt><dd>Eliminate a choice</dd></div>
+          <div><dt><kbd>Alt</kbd> + <kbd>F</kbd></dt><dd>Flag the current question</dd></div>
+          <div><dt><kbd>Alt</kbd> + <kbd>N</kbd></dt><dd>Open or close the question navigator</dd></div>
+          <div><dt><kbd>Alt</kbd> + <kbd>S</kbd></dt><dd>Open or close the scratchpad</dd></div>
+          <div><dt><kbd>Alt</kbd> + <kbd>D</kbd></dt><dd>Open or close the calculator (Math only)</dd></div>
+          <div><dt><kbd>Escape</kbd></dt><dd>Close the topmost dialog, drawer, or panel</dd></div>
+        </dl>
+      </div>
+    </dialog>
+
+    <dialog id="submit-dialog" class="app-dialog screen-only" role="dialog" aria-modal="true" aria-labelledby="submit-heading">
+      <header class="dialog-header">
+        <h2 id="submit-heading">Submit this module?</h2>
+        <form method="dialog">
+          <button class="icon-button" type="submit" aria-label="Close the submit confirmation">✕</button>
+        </form>
+      </header>
+      <div class="dialog-body">
+        <p id="submit-summary" class="submit-summary"></p>
+        <p id="submit-note" class="dialog-note">Submitting ends this module. You cannot return to it, and your Module 2 assignment is decided now and cannot be changed.</p>
+      </div>
+      <footer class="dialog-footer">
+        <button id="submit-cancel" class="control-button" type="button" aria-label="Keep working on this module">Keep working</button>
+        <button id="submit-confirm" class="submit-button" type="button" aria-describedby="submit-note" aria-label="Confirm submission of this module">Submit module</button>
+      </footer>
+    </dialog>
+
+    <dialog id="reset-dialog" class="app-dialog screen-only" role="dialog" aria-modal="true" aria-labelledby="reset-heading">
+      <header class="dialog-header">
+        <h2 id="reset-heading">Start a new attempt?</h2>
+        <form method="dialog">
+          <button class="icon-button" type="submit" aria-label="Close the reset confirmation">✕</button>
+        </form>
+      </header>
+      <div class="dialog-body">
+        <p id="reset-note" class="dialog-note">The current attempt is discarded and cannot be recovered: every response, flag, scratchpad stroke, and the timer record are cleared.</p>
+      </div>
+      <footer class="dialog-footer">
+        <button id="reset-cancel" class="control-button" type="button" aria-label="Keep the current attempt">Keep this attempt</button>
+        <button id="reset-confirm" class="danger-button" type="button" aria-describedby="reset-note" aria-label="Confirm reset and discard the current attempt">Discard and reset</button>
+      </footer>
+    </dialog>
+
+    <dialog id="print-dialog" class="app-dialog print-dialog screen-only" role="dialog" aria-modal="true" aria-labelledby="print-heading">
+      <header class="dialog-header">
+        <h2 id="print-heading">Print</h2>
+        <form method="dialog">
+          <button class="icon-button" type="submit" aria-label="Close print options">✕</button>
+        </form>
+      </header>
+      <div class="dialog-body">
+        <fieldset class="print-modes">
+          <legend>Print view</legend>
+          <label class="print-option" for="print-mode-student">
+            <input id="print-mode-student" type="radio" name="print-mode" value="student" checked>
+            <span><strong>Student copy</strong><small>Full questions with room to work. No answer keys, no teaching notes.</small></span>
+          </label>
+          <label class="print-option" for="print-mode-teacher">
+            <input id="print-mode-teacher" type="radio" name="print-mode" value="teacher">
+            <span><strong>Teacher packet</strong><small>Questions with the key marked and the full teaching ladder.</small></span>
+          </label>
+          <label class="print-option" for="print-mode-key">
+            <input id="print-mode-key" type="radio" name="print-mode" value="key">
+            <span><strong>Answer key</strong><small>A one-page landscape grid for quick grading.</small></span>
+          </label>
+        </fieldset>
+        <p class="print-scope-row">
+          <label for="print-scope">Modules to print</label>
+          <select id="print-scope" name="print-scope">
+            <option value="all" selected>The full test (all four modules)</option>
+            <option value="rw-m1">Reading and Writing — Module 1</option>
+            <option value="rw-m2">Reading and Writing — Module 2</option>
+            <option value="math-m1">Math — Module 1</option>
+            <option value="math-m2">Math — Module 2</option>
+          </select>
+        </p>
+      </div>
+      <footer class="dialog-footer">
+        <button id="print-cancel" class="control-button" type="button" aria-label="Cancel printing">Cancel</button>
+        <button id="print-confirm" class="submit-button" type="button" aria-label="Open the print view">Open print view</button>
+      </footer>
+    </dialog>
+  </div>
+
+  <div id="print-root" aria-hidden="true"></div>
+</body>
+</html>

@@ -1,0 +1,1545 @@
+/* SAT Monday — screen, print, and responsive rules in one file. */
+
+:root {
+  --ink: #1a2233;
+  --ink-muted: #55607a;
+  --surface: #f5f7fb;
+  --surface-raised: #ffffff;
+  --border: #d5dae5;
+  --accent: #1d4ed8;
+  --accent-contrast: #ffffff;
+  --correct: #15803d;
+  --incorrect: #b91c1c;
+  --flagged: #b45309;
+  --focus-ring: #2563eb;
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2.5rem;
+  --radius: 10px;
+  --measure: 68ch;
+
+  /* One color per content domain, for the results bars. */
+  --domain-craft-and-structure: #7c3aed;
+  --domain-information-and-ideas: #0e7490;
+  --domain-standard-english-conventions: #b45309;
+  --domain-expression-of-ideas: #be185d;
+  --domain-algebra: #1d4ed8;
+  --domain-advanced-math: #6d28d9;
+  --domain-problem-solving-data: #047857;
+  --domain-geometry-trig: #c2410c;
+
+  /* Local faces are listed with every webfont so a blocked Google Fonts
+     request degrades to a metric-similar local stack, not a browser default. */
+  --font-sans: "Manrope", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --font-display: "Space Grotesk", "Manrope", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "Cascadia Mono", "Segoe UI Mono", Consolas, "Liberation Mono", monospace;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--surface);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  line-height: 1.55;
+  overflow-wrap: break-word;
+}
+
+h1, h2, h3, p, dl, dd, figure, fieldset {
+  margin: 0;
+}
+
+img, svg, canvas {
+  max-width: 100%;
+}
+
+kbd {
+  padding: 0.1em 0.45em;
+  border: 1px solid var(--border);
+  border-bottom-width: 2px;
+  border-radius: 6px;
+  background: var(--surface);
+  font-family: var(--font-mono);
+  font-size: 0.85em;
+}
+
+/* ---------- utilities ---------- */
+
+.visually-hidden,
+.sr-only {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+.skip-link {
+  position: absolute;
+  top: var(--space-2);
+  left: var(--space-2);
+  z-index: 200;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius);
+  background: var(--accent);
+  color: var(--accent-contrast);
+  font-weight: 700;
+  text-decoration: none;
+  transform: translateY(-200%);
+}
+
+.skip-link:focus-visible {
+  transform: translateY(0);
+}
+
+.eyebrow {
+  color: var(--ink-muted);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* ---------- focus: never removed without a replacement ---------- */
+
+:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+/* ---------- loading, banners, noscript ---------- */
+
+.loading-state {
+  display: grid;
+  min-height: 100dvh;
+  place-content: center;
+  justify-items: center;
+  gap: var(--space-3);
+  padding: var(--space-5);
+  text-align: center;
+}
+
+.loading-chip {
+  display: grid;
+  width: 3.5rem;
+  height: 3.5rem;
+  place-content: center;
+  border-radius: var(--radius);
+  background: var(--ink);
+  color: var(--surface-raised);
+  font-family: var(--font-mono);
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+.loading-title {
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+.loading-copy {
+  max-width: 42ch;
+  color: var(--ink-muted);
+}
+
+.banner {
+  margin: var(--space-4) var(--space-4) 0;
+  padding: var(--space-4);
+  border-radius: var(--radius);
+  border: 2px solid;
+  font-weight: 600;
+}
+
+.banner-error {
+  border-color: var(--incorrect);
+  background: #fef2f2;
+  color: var(--incorrect);
+}
+
+.banner-warning {
+  border-color: var(--flagged);
+  background: #fffbeb;
+  color: var(--flagged);
+}
+
+.noscript-message {
+  margin: var(--space-5);
+  padding: var(--space-4);
+  border: 2px solid var(--incorrect);
+  border-radius: var(--radius);
+  background: var(--surface-raised);
+}
+
+.noscript-message code {
+  font-family: var(--font-mono);
+  overflow-wrap: anywhere;
+}
+
+/* ---------- buttons ---------- */
+
+button {
+  font: inherit;
+  color: inherit;
+}
+
+.control-button,
+.submit-button,
+.danger-button,
+.icon-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: 2.5rem;
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface-raised);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.control-button:hover:not(:disabled),
+.icon-button:hover:not(:disabled) {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.submit-button {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-contrast);
+}
+
+.submit-button:hover:not(:disabled) {
+  background: #1e40af;
+}
+
+.danger-button {
+  border-color: var(--incorrect);
+  background: var(--incorrect);
+  color: #ffffff;
+}
+
+.icon-button {
+  min-width: 2.5rem;
+  padding: var(--space-2);
+}
+
+.control-button:disabled,
+.submit-button:disabled,
+.danger-button:disabled,
+.icon-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.control-button[aria-pressed="true"],
+.submit-button[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: #e8edfd;
+  color: var(--accent);
+}
+
+/* ---------- top bar ---------- */
+
+.top-bar {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3) var(--space-5);
+  padding: var(--space-3) var(--space-5);
+  border-bottom: 1px solid var(--border);
+  background: var(--surface-raised);
+}
+
+.top-bar-identity {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.brand-chip {
+  display: grid;
+  width: 2.25rem;
+  height: 2.25rem;
+  place-content: center;
+  border-radius: 8px;
+  background: var(--ink);
+  color: var(--surface-raised);
+  font-family: var(--font-mono);
+  font-weight: 600;
+}
+
+.brand-name {
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+.top-bar-status {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+}
+
+.top-bar-label {
+  color: var(--ink-muted);
+  font-size: 0.9rem;
+}
+
+.top-bar-label output {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.top-bar-timer {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-left: auto;
+}
+
+.timer-display {
+  min-width: 6ch;
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 1.5rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+/* Task 24 flashes #timer-display on the timer warning threshold. */
+.timer-display.warning {
+  color: var(--incorrect);
+  animation: timer-flash 1s ease-in-out 3;
+}
+
+@keyframes timer-flash {
+  50% { opacity: 0.3; }
+}
+
+.timer-display.is-hidden {
+  visibility: hidden;
+}
+
+.top-bar-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+}
+
+.tool-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+/* ---------- workspace and surfaces ---------- */
+
+.workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-5);
+  align-items: start;
+  max-width: 84rem;
+  margin: 0 auto;
+  padding: var(--space-5);
+}
+
+.workspace:has(#teacher-panel:not([hidden])) {
+  grid-template-columns: minmax(0, 1fr) min(360px, 30vw);
+}
+
+.surfaces {
+  display: grid;
+  min-width: 0;
+}
+
+.interstitial {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-4);
+  max-width: var(--measure);
+  margin: 0 auto;
+  padding: var(--space-6) var(--space-5);
+}
+
+.interstitial-copy {
+  color: var(--ink-muted);
+  max-width: var(--measure);
+}
+
+.interstitial h2 {
+  font-family: var(--font-display);
+  font-size: 1.75rem;
+}
+
+.score-disclaimer:not(:empty) {
+  padding: var(--space-3) var(--space-4);
+  border-left: 4px solid var(--flagged);
+  border-radius: 0 var(--radius) var(--radius) 0;
+  background: #fffbeb;
+  color: var(--ink);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.tier-line {
+  font-size: 1.15rem;
+}
+
+.routing-tier {
+  color: var(--accent);
+  font-family: var(--font-display);
+  font-weight: 700;
+  text-transform: lowercase;
+}
+
+.break-clock {
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 3rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- question card ---------- */
+
+.question-card {
+  display: grid;
+  gap: var(--space-5);
+  padding: var(--space-5);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface-raised);
+}
+
+.question-stage {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.question-stage:focus-visible {
+  outline-offset: var(--space-2);
+}
+
+.question-number {
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.question-domain {
+  color: var(--ink-muted);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.question-topics {
+  color: var(--ink-muted);
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+}
+
+.status-badge {
+  justify-self: start;
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink-muted);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+/* Color is never the only signal: the badge and nav cells always carry a
+   word or a glyph in addition to their color. */
+.status-badge.flagged,
+.flagged {
+  border-color: var(--flagged);
+  background: #fffbeb;
+  color: var(--flagged);
+}
+
+.flagged::before {
+  content: "⚑ ";
+}
+
+.question-content {
+  min-width: 0;
+  margin-top: var(--space-3);
+}
+
+.block-text {
+  max-width: var(--measure);
+  margin-bottom: var(--space-3);
+}
+
+.block-math {
+  max-width: 100%;
+  overflow-x: auto;
+  margin-bottom: var(--space-3);
+}
+
+.pivot-word {
+  font-weight: 800;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}
+
+.math-fallback {
+  font-family: var(--font-mono);
+}
+
+.math-error {
+  padding: 0 0.2em;
+  border-bottom: 2px dashed var(--incorrect);
+  color: var(--incorrect);
+  font-family: var(--font-mono);
+}
+
+/* KaTeX size normalization — math must sit at body size, not KaTeX's larger
+   default; carried over from the SAT SUNDAY build. */
+.katex {
+  font-size: 1em;
+}
+
+.block-math .katex-display {
+  margin: 0.5em 0;
+}
+
+.data-table {
+  width: 100%;
+  max-width: var(--measure);
+  margin-bottom: var(--space-3);
+  border-collapse: collapse;
+  font-size: 0.95rem;
+}
+
+.data-table caption {
+  padding-bottom: var(--space-2);
+  color: var(--ink-muted);
+  font-size: 0.85rem;
+  text-align: left;
+}
+
+.data-table th,
+.data-table td {
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--border);
+  text-align: left;
+}
+
+.data-table thead th {
+  background: var(--surface);
+}
+
+.research-notes {
+  max-width: var(--measure);
+  margin: 0 0 var(--space-3);
+  padding-left: var(--space-5);
+}
+
+.research-notes li {
+  margin-bottom: var(--space-2);
+}
+
+.question-figure {
+  max-width: 100%;
+  margin-bottom: var(--space-3);
+}
+
+.figure-graphic {
+  min-width: 0;
+  overflow-x: auto;
+}
+
+.question-figure figcaption {
+  margin-top: var(--space-2);
+  color: var(--ink-muted);
+  font-size: 0.85rem;
+}
+
+/* ---------- answer area (Task 21 renders into #answer-area) ---------- */
+
+.answer-area {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.choice-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: var(--space-3);
+  align-items: start;
+  padding: var(--space-3) var(--space-4);
+  border: 2px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface-raised);
+  cursor: pointer;
+}
+
+.choice-row:hover {
+  border-color: var(--accent);
+}
+
+.choice-row:has(input:checked) {
+  border-color: var(--accent);
+  background: #eef2fe;
+}
+
+.choice-row input[type="radio"] {
+  width: 1.25rem;
+  height: 1.25rem;
+  margin-top: 0.15em;
+  accent-color: var(--accent);
+}
+
+.choice-row.eliminated,
+.choice-row:has(.eliminate-button[aria-pressed="true"]) {
+  opacity: 0.65;
+}
+
+.choice-row.eliminated :not(.eliminate-button),
+.choice-row:has(.eliminate-button[aria-pressed="true"]) :not(.eliminate-button) {
+  text-decoration: line-through;
+}
+
+.eliminate-button {
+  min-height: 2.25rem;
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.eliminate-button[aria-pressed="true"] {
+  border-color: var(--incorrect);
+  color: var(--incorrect);
+  font-weight: 700;
+}
+
+.spr-input {
+  width: min(22ch, 100%);
+  padding: var(--space-3);
+  border: 2px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface-raised);
+  font-family: var(--font-mono);
+  font-size: 1.1rem;
+}
+
+.spr-input:focus-visible {
+  border-color: var(--accent);
+}
+
+.spr-help {
+  color: var(--ink-muted);
+  font-size: 0.85rem;
+  max-width: var(--measure);
+}
+
+/* ---------- question actions ---------- */
+
+.question-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--border);
+}
+
+.question-pagination {
+  display: flex;
+  gap: var(--space-2);
+  margin-left: auto;
+}
+
+#flag-button[aria-pressed="true"] {
+  border-color: var(--flagged);
+  background: #fffbeb;
+  color: var(--flagged);
+}
+
+/* ---------- overlays: navigator, drawers ---------- */
+
+.overlay {
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  z-index: 80;
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  background: var(--surface-raised);
+  box-shadow: 0 0 40px rgb(15 23 42 / 0.25);
+}
+
+.navigator-panel {
+  left: 0;
+  gap: var(--space-4);
+  width: min(340px, 100%);
+  padding: var(--space-5);
+  border-right: 2px solid var(--ink);
+  transform: translateX(-105%);
+  transition: transform 220ms ease;
+  transition: transform 220ms ease, display 220ms allow-discrete;
+  overflow-y: auto;
+}
+
+.drawer {
+  right: 0;
+  width: min(540px, 100%);
+  border-left: 2px solid var(--ink);
+  transform: translateX(105%);
+  transition: transform 220ms ease;
+  transition: transform 220ms ease, display 220ms allow-discrete;
+}
+
+.navigator-panel:not([hidden]),
+.drawer:not([hidden]) {
+  transform: translateX(0);
+}
+
+@starting-style {
+  .navigator-panel:not([hidden]) {
+    transform: translateX(-105%);
+  }
+  .drawer:not([hidden]) {
+    transform: translateX(105%);
+  }
+}
+
+.panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.panel-header h2 {
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+}
+
+.question-nav {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(3rem, 1fr));
+  gap: var(--space-2);
+}
+
+.question-cell {
+  position: relative;
+  min-height: 2.75rem;
+  padding: var(--space-2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface-raised);
+  font-family: var(--font-mono);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.question-cell.is-answered {
+  border-color: var(--correct);
+  background: #f0fdf4;
+  color: var(--correct);
+}
+
+.question-cell.is-flagged {
+  border-color: var(--flagged);
+  background: #fffbeb;
+  color: var(--flagged);
+}
+
+.question-cell.is-current {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 1px;
+}
+
+.question-cell.is-answered::after {
+  content: "✓";
+  position: absolute;
+  right: 3px;
+  bottom: 1px;
+  font-size: 0.7rem;
+}
+
+.question-cell.is-flagged::before {
+  content: "⚑";
+  position: absolute;
+  top: 1px;
+  right: 3px;
+  font-size: 0.7rem;
+}
+
+.navigator-summary {
+  color: var(--ink-muted);
+  font-size: 0.9rem;
+}
+
+body.navigator-open {
+  overflow: hidden;
+}
+
+/* ---------- drawers ---------- */
+
+.drawer-header {
+  flex: 0 0 auto;
+  padding: var(--space-4) var(--space-5);
+  border-bottom: 1px solid var(--border);
+}
+
+.drawer-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-5);
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.drawer-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  padding: var(--space-5);
+}
+
+.drawer-status {
+  margin-bottom: var(--space-3);
+  color: var(--ink-muted);
+  font-size: 0.85rem;
+}
+
+.drawer-status[data-tone="error"] {
+  color: var(--incorrect);
+  font-weight: 600;
+}
+
+.canvas-body {
+  background: var(--surface);
+}
+
+#scratchpad-canvas {
+  display: block;
+  flex: 1;
+  width: 100%;
+  height: 100%;
+  min-height: 320px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface-raised);
+  touch-action: none;
+}
+
+/* JS (Task 23) sets the width property; the second name mirrors the
+   SAT SUNDAY loader in case it is ported verbatim. */
+.desmos-drawer {
+  width: min(var(--desmos-width, var(--desmos-drawer-width, 540px)), 100%);
+}
+
+.desmos-body {
+  padding: var(--space-4) var(--space-5) var(--space-5);
+}
+
+.desmos-container {
+  display: grid;
+  flex: 1;
+  min-height: 320px;
+  place-items: stretch;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface-raised);
+  overflow: hidden;
+}
+
+.drawer-resize {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -7px;
+  z-index: 1;
+  width: 14px;
+  cursor: col-resize;
+  touch-action: none;
+}
+
+.drawer-resize::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 4px;
+  height: 64px;
+  transform: translate(-50%, -50%);
+  border-radius: 999px;
+  background: var(--border);
+}
+
+.drawer-resize:hover::after,
+.drawer-resize:focus-visible::after,
+.drawer-resize.dragging::after {
+  background: var(--accent);
+}
+
+/* Task 23/24: the calculator exists for Math phases only. */
+#app-shell:not([data-section="math"]) #desmos-toggle {
+  display: none;
+}
+
+/* ---------- teacher panel ---------- */
+
+.teacher-panel {
+  position: sticky;
+  top: 5.5rem;
+  display: grid;
+  gap: var(--space-4);
+  align-content: start;
+  padding: var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface-raised);
+}
+
+.teacher-content {
+  min-width: 0;
+}
+
+.reasoning-ladder,
+.teaching-ladder {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.teaching-step {
+  display: grid;
+  gap: var(--space-1);
+  padding: var(--space-3);
+  border-left: 4px solid var(--accent);
+  border-radius: 0 var(--radius) var(--radius) 0;
+  background: var(--surface);
+}
+
+.teaching-step[data-step="trap"] {
+  border-left-color: var(--incorrect);
+}
+
+.step-label {
+  color: var(--ink-muted);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* ---------- dialogs ---------- */
+
+.app-dialog {
+  width: min(680px, calc(100% - 2rem));
+  max-height: 85dvh;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface-raised);
+  color: var(--ink);
+}
+
+.app-dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.app-dialog::backdrop {
+  background: rgb(15 23 42 / 0.55);
+}
+
+.dialog-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-5);
+  border-bottom: 1px solid var(--border);
+}
+
+.dialog-header h2 {
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+}
+
+.dialog-body {
+  padding: var(--space-5);
+  overflow-y: auto;
+}
+
+.dialog-note {
+  margin-top: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-left: 4px solid var(--flagged);
+  background: #fffbeb;
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.dialog-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-5);
+  border-top: 1px solid var(--border);
+}
+
+.reference-dialog {
+  width: min(920px, calc(100% - 2rem));
+}
+
+.reference-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: var(--space-4);
+}
+
+.reference-item dt {
+  color: var(--ink-muted);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.reference-item dd {
+  margin: var(--space-1) 0 0;
+}
+
+.reference-note {
+  color: var(--ink-muted);
+  font-size: 0.8rem;
+}
+
+.shortcut-list {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.shortcut-list div {
+  display: grid;
+  grid-template-columns: minmax(9rem, auto) minmax(0, 1fr);
+  gap: var(--space-4);
+  align-items: baseline;
+}
+
+.shortcut-list dd {
+  margin: 0;
+  color: var(--ink-muted);
+}
+
+.print-modes {
+  display: grid;
+  gap: var(--space-3);
+  padding: 0;
+  border: 0;
+}
+
+.print-modes legend {
+  padding: 0;
+  font-weight: 700;
+}
+
+.print-option {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--space-3);
+  align-items: start;
+  padding: var(--space-3) var(--space-4);
+  border: 2px solid var(--border);
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+
+.print-option:has(input:checked) {
+  border-color: var(--accent);
+  background: #eef2fe;
+}
+
+.print-option input {
+  width: 1.15rem;
+  height: 1.15rem;
+  margin-top: 0.2em;
+  accent-color: var(--accent);
+}
+
+.print-option small {
+  display: block;
+  color: var(--ink-muted);
+}
+
+.print-scope-row {
+  display: grid;
+  gap: var(--space-2);
+  margin-top: var(--space-5);
+  font-weight: 700;
+}
+
+.print-scope-row select {
+  padding: var(--space-3);
+  border: 2px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface-raised);
+  font: inherit;
+}
+
+/* ---------- results view ---------- */
+
+.results-view {
+  display: grid;
+  gap: var(--space-6);
+  max-width: 60rem;
+  margin: 0 auto;
+  padding: var(--space-5);
+}
+
+.results-header h2 {
+  font-family: var(--font-display);
+  font-size: 1.75rem;
+}
+
+.results-summary {
+  display: grid;
+  gap: var(--space-3);
+  justify-items: start;
+}
+
+.total-line {
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+
+.results-total {
+  color: var(--accent);
+  font-family: var(--font-display);
+  font-size: 2.75rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.score-rows {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.score-row {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-4) var(--space-5);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface-raised);
+}
+
+.score-value {
+  font-family: var(--font-display);
+  font-size: 2rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.capped-badge {
+  justify-self: start;
+  padding: var(--space-1) var(--space-3);
+  border: 2px solid var(--flagged);
+  border-radius: 999px;
+  color: var(--flagged);
+  font-size: 0.8rem;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.ceiling-note,
+.score-confidence,
+.route-cost-note {
+  color: var(--ink-muted);
+  font-size: 0.95rem;
+  max-width: var(--measure);
+}
+
+.results-block h3 {
+  margin-bottom: var(--space-4);
+  font-family: var(--font-display);
+  font-size: 1.3rem;
+}
+
+.contribution-chart {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.contribution-row {
+  display: grid;
+  grid-template-columns: 7ch minmax(0, 1fr);
+  gap: var(--space-3);
+  align-items: center;
+  font-size: 0.9rem;
+}
+
+.contribution-track {
+  position: relative;
+  height: 1.1rem;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--surface);
+}
+
+/* Zero axis at 50%; Task 25 sets each bar's width inline, scaled to the
+   largest |logit| contribution in the section. */
+.contribution-track::before {
+  content: "";
+  position: absolute;
+  top: -2px;
+  bottom: -2px;
+  left: 50%;
+  border-left: 2px solid var(--ink-muted);
+}
+
+.contribution-bar {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+}
+
+.contribution-bar.positive {
+  left: 50%;
+  background: var(--correct);
+}
+
+.contribution-bar.negative {
+  right: 50%;
+  background: var(--incorrect);
+}
+
+.information-list {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.information-row {
+  display: grid;
+  grid-template-columns: 7ch minmax(0, 1fr) auto;
+  gap: var(--space-3);
+  align-items: center;
+  font-size: 0.9rem;
+}
+
+.domain-bars {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.domain-row {
+  display: grid;
+  grid-template-columns: minmax(12rem, 1fr) minmax(0, 2fr);
+  gap: var(--space-3);
+  align-items: center;
+}
+
+/* Task 25 sets data-domain to the bank's exact domain key; the bar fill then
+   takes that domain's color. */
+[data-domain] {
+  --domain-color: var(--accent);
+}
+
+[data-domain="CraftAndStructure"] { --domain-color: var(--domain-craft-and-structure); }
+[data-domain="InformationAndIdeas"] { --domain-color: var(--domain-information-and-ideas); }
+[data-domain="StandardEnglishConventions"] { --domain-color: var(--domain-standard-english-conventions); }
+[data-domain="ExpressionOfIdeas"] { --domain-color: var(--domain-expression-of-ideas); }
+[data-domain="Algebra"] { --domain-color: var(--domain-algebra); }
+[data-domain="AdvancedMath"] { --domain-color: var(--domain-advanced-math); }
+[data-domain="ProblemSolvingData"] { --domain-color: var(--domain-problem-solving-data); }
+[data-domain="GeometryTrig"] { --domain-color: var(--domain-geometry-trig); }
+
+.bar-track {
+  height: 0.9rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  overflow: hidden;
+}
+
+.bar-fill {
+  height: 100%;
+  background: var(--domain-color, var(--accent));
+}
+
+.review-list {
+  display: grid;
+  gap: var(--space-5);
+}
+
+.review-item {
+  padding: var(--space-5);
+  border: 1px solid var(--border);
+  border-left-width: 6px;
+  border-radius: var(--radius);
+  background: var(--surface-raised);
+  break-inside: avoid;
+}
+
+.review-item.is-correct,
+.review-item.correct {
+  border-left-color: var(--correct);
+}
+
+.review-item.is-incorrect,
+.review-item.incorrect {
+  border-left-color: var(--incorrect);
+}
+
+.review-status {
+  font-weight: 800;
+}
+
+.review-item.is-correct .review-status,
+.review-item.correct .review-status {
+  color: var(--correct);
+}
+
+.review-item.is-correct .review-status::before,
+.review-item.correct .review-status::before {
+  content: "✓ Correct — ";
+}
+
+.review-item.is-incorrect .review-status,
+.review-item.incorrect .review-status {
+  color: var(--incorrect);
+}
+
+.review-item.is-incorrect .review-status::before,
+.review-item.incorrect .review-status::before {
+  content: "✗ Incorrect — ";
+}
+
+/* ---------- projector mode ---------- */
+
+body.projector-mode {
+  font-size: 1.3rem;
+}
+
+body.projector-mode .top-bar {
+  padding-block: var(--space-4);
+}
+
+body.projector-mode .timer-display {
+  font-size: 2.2rem;
+}
+
+body.projector-mode .projector-hide {
+  display: none !important;
+}
+
+/* ---------- responsive: narrow windows and student laptops ---------- */
+
+@media (max-width: 720px) {
+  .top-bar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--space-3);
+    padding: var(--space-3) var(--space-4);
+  }
+
+  .top-bar-timer {
+    margin-left: 0;
+    justify-content: space-between;
+  }
+
+  .workspace {
+    padding: var(--space-4) var(--space-3);
+  }
+
+  .workspace:has(#teacher-panel:not([hidden])) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .navigator-panel,
+  .drawer {
+    width: 100%;
+  }
+
+  .question-card {
+    padding: var(--space-4);
+  }
+
+  .question-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .question-pagination {
+    margin-left: 0;
+    justify-content: space-between;
+  }
+
+  /* Every control stays at least 44×44 px for touch. */
+  .control-button,
+  .submit-button,
+  .danger-button,
+  .icon-button,
+  .eliminate-button,
+  .question-cell {
+    min-height: 44px;
+    min-width: 44px;
+  }
+
+  .domain-row,
+  .shortcut-list div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-1);
+  }
+
+  .contribution-row,
+  .information-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .results-total {
+    font-size: 2.2rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ---------- print ---------- */
+
+#print-root {
+  display: none;
+}
+
+@media print {
+  @page {
+    size: letter landscape;
+    margin: 0.5in;
+  }
+
+  html,
+  body {
+    min-width: 0;
+    background: #ffffff;
+    color: #000000;
+    font-size: 10pt;
+  }
+
+  .screen-only {
+    display: none !important;
+  }
+
+  /* Task 26 swaps the built sheet into #print-root and sets body.printing.
+     Only #print-root may ever reach the paper — a stray screen surface in a
+     teacher packet is a leak, and a direct Ctrl+P must not print the exam UI. */
+  body > *:not(#print-root) {
+    display: none !important;
+  }
+
+  #print-root {
+    display: block !important;
+  }
+
+  .print-item {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .print-module-break {
+    break-after: page;
+    page-break-after: always;
+  }
+
+  .print-sheet-header {
+    margin-bottom: 0.15in;
+  }
+
+  .print-sheet-header h2 {
+    font-size: 14pt;
+  }
+
+  .teacher-stamp {
+    font-size: 18pt;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .print-meta,
+  .print-note {
+    color: #000000;
+    font-size: 8.5pt;
+  }
+
+  .print-answer-space {
+    min-height: 0.45in;
+    border-bottom: 1px solid #64748b;
+  }
+
+  /* One-page landscape answer key (Task 26, key mode). */
+  .print-key {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.06in 0.16in;
+    font-size: 8pt;
+    line-height: 1.2;
+  }
+
+  .print-key .print-item {
+    margin: 0;
+    padding: 0.04in 0;
+    border-bottom: 1px solid #cbd5e1;
+  }
+
+  .katex,
+  .katex-display {
+    font-size: 1em;
+  }
+}
