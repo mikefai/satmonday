@@ -164,35 +164,240 @@ export function renderBlocks(blocks, container, renderer, options = {}) {
   renderer.renderRoot(container);
 }
 
+const SVG_NS = "http://www.w3.org/2000/svg";
+const SAFE_URL_SCHEMES = new Set(["http", "https"]);
+const URL_SCHEME = /^[a-z][a-z0-9+.-]*:/;
+
+export const FIGURE_BLOCKED_ELEMENTS = Object.freeze([
+  "script",
+  "foreignobject",
+  "style",
+  "handler",
+  "listener",
+  "discard",
+  "animate",
+  "animatetransform",
+  "animatemotion",
+  "animatecolor",
+  "set",
+]);
+
+export function isUnsafeFigureUrl(value) {
+  // Browsers drop tabs, newlines and control characters before resolving a URL,
+  // so "java\tscript:" and "\u0001javascript:" both reach the JS engine. Only the
+  // normalized form can be compared, and only http(s) is a figure's business.
+  const normalized = String(value ?? "").replace(/[\s\u0000-\u001f\u007f-\u009f]/g, "").toLowerCase();
+  const scheme = URL_SCHEME.exec(normalized);
+  if (!scheme) return false;
+  return !SAFE_URL_SCHEMES.has(scheme[0].slice(0, -1));
+}
+
+// renderFigure(diagram, container) has no renderer argument and seven call sites
+// that cannot grow one, so a figure that fails to render reports through this
+// module-level sink instead of failing silently. renderQuestionShell forwards the
+// same messages to its MathRenderer, which is the path the app's live region hears.
+export const figureWarnings = {
+  lastFailure: null,
+  onWarning: null,
+};
+
+function dispatchFigureWarning(message, error, renderer) {
+  if (error) figureWarnings.lastFailure = error;
+  if (renderer) {
+    if (error) renderer.lastFailure = error;
+    renderer.warn(message);
+    return;
+  }
+  if (typeof figureWarnings.onWarning === "function") figureWarnings.onWarning(message);
+}
+
+function failFigure(message, renderer) {
+  const error = new Error(message);
+  dispatchFigureWarning(message, error, renderer);
+  return null;
+}
+
+function stripFigureAttributes(element, note) {
+  for (const attribute of Array.from(element.attributes)) {
+    const qualified = attribute.name.toLowerCase();
+    const local = (attribute.localName || attribute.name).toLowerCase();
+    if (qualified.startsWith("on") || local.startsWith("on")) {
+      note(`${attribute.name} event-handler attribute`);
+      element.removeAttribute(attribute.name);
+    } else if (local === "style") {
+      note("style attribute");
+      element.removeAttribute(attribute.name);
+    } else if (local === "href" && isUnsafeFigureUrl(attribute.value)) {
+      note(`${attribute.name} pointing at a script or data URL`);
+      element.removeAttribute(attribute.name);
+    }
+  }
+}
+
+function sanitizeFigureSvg(source) {
+  if (typeof DOMParser !== "function") {
+    return { failure: "figure SVG cannot be sanitized without DOMParser" };
+  }
+  const parsed = new DOMParser().parseFromString(source, "image/svg+xml");
+  const parseError =
+    !parsed ||
+    parsed.getElementsByTagName("parsererror").length > 0 ||
+    (parsed.documentElement && parsed.documentElement.localName === "parsererror");
+  if (parseError) return { failure: "figure SVG did not parse as well-formed XML" };
+  // An internal DTD subset turns the figure into an entity-expansion denial of
+  // service inside the page holding the student's localStorage state.
+  if (parsed.doctype) return { failure: "figure SVG declares a document type" };
+  const root = parsed.documentElement;
+  if (!root || root.namespaceURI !== SVG_NS || root.localName !== "svg") {
+    return { failure: "figure markup is not a single <svg> root element" };
+  }
+  const removed = [];
+  const seen = new Set();
+  const note = (label) => {
+    if (seen.has(label)) return;
+    seen.add(label);
+    removed.push(label);
+  };
+  const stack = [root];
+  while (stack.length > 0) {
+    for (const child of Array.from(stack.pop().childNodes)) {
+      if (child.nodeType === 7) {
+        note("processing instruction");
+        child.remove();
+        continue;
+      }
+      if (child.nodeType !== 1) continue;
+      if (child.namespaceURI !== SVG_NS) {
+        note(`<${child.localName}> outside the SVG namespace`);
+        child.remove();
+        continue;
+      }
+      if (FIGURE_BLOCKED_ELEMENTS.includes(child.localName.toLowerCase())) {
+        note(`<${child.localName}>`);
+        child.remove();
+        continue;
+      }
+      stripFigureAttributes(child, note);
+      stack.push(child);
+    }
+  }
+  stripFigureAttributes(root, note);
+  return { root, removed };
+}
+
 export function renderFigure(diagram, container) {
+  return buildFigure(diagram, container, null);
+}
+
+function buildFigure(diagram, container, renderer) {
   if (!diagram) return null;
+  if (!container || typeof container.appendChild !== "function") {
+    throw new TypeError("renderFigure requires a DOM container element");
+  }
+  const source = typeof diagram === "object" ? diagram.svg : null;
+  if (typeof source !== "string" || source.trim() === "") {
+    return failFigure("figure has no diagram.svg markup string; nothing was rendered", renderer);
+  }
+  const sanitized = sanitizeFigureSvg(source);
+  if (sanitized.failure) {
+    return failFigure(`${sanitized.failure}; the raw markup was not inserted`, renderer);
+  }
+  if (sanitized.removed.length > 0) {
+    dispatchFigureWarning(
+      `figure markup was sanitized before rendering; removed ${sanitized.removed.join(", ")}`,
+      null,
+      renderer,
+    );
+  }
   const figure = document.createElement("figure");
   figure.className = "question-figure";
   const graphic = document.createElement("div");
   graphic.className = "figure-graphic";
-  // The SVG string comes from a validated, frozen, first-party bank file. It is
-  // inserted as markup because it must render as an image; the bank validator
-  // (tools/validate.mjs) is what guarantees it contains no script and no
-  // answer-bearing label. Never route untrusted input through this path.
-  graphic.innerHTML = diagram.svg;
+  graphic.appendChild(document.importNode(sanitized.root, true));
   figure.appendChild(graphic);
   if (diagram.caption) {
     const caption = document.createElement("figcaption");
     caption.textContent = diagram.caption;
     figure.appendChild(caption);
   }
+  const svg = graphic.firstElementChild;
+  const missing = [];
+  if (!svg || svg.getAttribute("role") !== "img") missing.push('role="img"');
+  for (const tag of ["title", "desc"]) {
+    const present = Array.from(svg ? svg.children : []).some(
+      (child) => child.namespaceURI === SVG_NS && child.localName === tag,
+    );
+    if (!present) missing.push(`<${tag}>`);
+  }
+  if (missing.length > 0) {
+    dispatchFigureWarning(
+      `figure is missing ${missing.join(" and ")} required by blueprint §8.4, so a screen reader cannot describe it`,
+      null,
+      renderer,
+    );
+  }
   container.appendChild(figure);
   return figure;
 }
 
-const SMALL_WORDS = new Set(["and", "of", "in"]);
+export const DOMAIN_LABELS = Object.freeze({
+  CraftAndStructure: "Craft and Structure",
+  InformationAndIdeas: "Information and Ideas",
+  StandardEnglishConventions: "Standard English Conventions",
+  ExpressionOfIdeas: "Expression of Ideas",
+  Algebra: "Algebra",
+  AdvancedMath: "Advanced Math",
+  ProblemSolvingData: "Problem-Solving and Data Analysis",
+  GeometryTrig: "Geometry and Trigonometry",
+});
 
-function humanize(name) {
-  return String(name)
-    .replace(/([a-z0-9])([A-Z])/g, "$1 $2")
-    .split(" ")
-    .map((word, index) => (index > 0 && SMALL_WORDS.has(word.toLowerCase()) ? word.toLowerCase() : word))
-    .join(" ");
+export const SKILL_LABELS = Object.freeze({
+  WordsInContext: "Words in Context",
+  TextStructurePurpose: "Text Structure and Purpose",
+  CrossTextConnections: "Cross-Text Connections",
+  CentralIdeas: "Central Ideas and Details",
+  CommandEvidenceTextual: "Command of Evidence — Textual",
+  CommandEvidenceQuantitative: "Command of Evidence — Quantitative",
+  Inferences: "Inferences",
+  RhetoricalSynthesis: "Rhetorical Synthesis",
+  Transitions: "Transitions",
+  Boundaries: "Boundaries",
+  FormStructure: "Form and Structure",
+  Punctuation: "Punctuation",
+  LinearEqIneq: "Linear Equations and Inequalities",
+  LinearTwoVarSystems: "Two-Variable Linear Systems",
+  LinearFunctionStructure: "Linear Function Structure",
+  WordToAlgebra: "Word-to-Algebra Translation",
+  Quadratics: "Quadratics",
+  PolynomialStructure: "Polynomial Structure",
+  ExponentialRational: "Exponential and Rational Functions",
+  ParameterPerturbation: "Parameter Perturbation",
+  RatiosProportions: "Ratios, Proportions, and Percentages",
+  StatisticsMarginError: "Statistics and Margin of Error",
+  ProbabilityStudyDesign: "Probability and Study Design",
+  CirclesCoordinate: "Circles and Coordinate Geometry",
+  RightTriangleTrig: "Right-Triangle Trigonometry",
+  VolumeArea: "Volume, Area, and Cross-Sections",
+});
+
+function displayLabel(labels, kind, key) {
+  if (typeof key !== "string") {
+    throw new TypeError(`${kind} label requires a string identifier, received ${typeof key}`);
+  }
+  if (!Object.hasOwn(labels, key)) {
+    // No camel-case fallback. Splitting an unlisted identifier would print an
+    // invented name like "Problem Solving Data" in the question header forever.
+    throw new Error(`unknown ${kind} label "${key}"`);
+  }
+  return labels[key];
+}
+
+export function domainLabel(domain) {
+  return displayLabel(DOMAIN_LABELS, "domain", domain);
+}
+
+export function skillLabel(skill) {
+  return displayLabel(SKILL_LABELS, "skill", skill);
 }
 
 export function renderQuestionShell(question, stage, renderer, state) {
@@ -224,6 +429,9 @@ export function renderQuestionShell(question, stage, renderer, state) {
     throw new TypeError("renderQuestionShell requires string question.domain and question.skill");
   }
 
+  const domainText = domainLabel(question.domain);
+  const skillText = skillLabel(question.skill);
+
   stage.replaceChildren();
 
   const number = document.createElement("p");
@@ -232,11 +440,11 @@ export function renderQuestionShell(question, stage, renderer, state) {
 
   const domain = document.createElement("p");
   domain.id = "question-domain";
-  domain.textContent = humanize(question.domain);
+  domain.textContent = domainText;
 
   const topics = document.createElement("p");
   topics.id = "question-topics";
-  topics.textContent = humanize(question.skill);
+  topics.textContent = skillText;
 
   const status = document.createElement("p");
   status.id = "question-status";
@@ -248,7 +456,7 @@ export function renderQuestionShell(question, stage, renderer, state) {
   stage.append(number, domain, topics, status, content);
 
   renderBlocks(question.blocks, content, renderer);
-  renderFigure(question.diagram, content);
+  buildFigure(question.diagram, content, renderer);
   emphasizePivotWords(content);
 }
 

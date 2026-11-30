@@ -1,10 +1,19 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { text, notes, deepFreeze } from "../src/blocks.js";
+import { RW_SLOTS, MATH_SLOTS, SECTIONS } from "../src/config.js";
 import {
   STUDENT_HIDDEN_KEYS,
   studentProjection,
   MathRenderer,
+  renderFigure,
+  figureWarnings,
+  isUnsafeFigureUrl,
+  FIGURE_BLOCKED_ELEMENTS,
+  DOMAIN_LABELS,
+  SKILL_LABELS,
+  domainLabel,
+  skillLabel,
 } from "../src/render.js";
 
 function sampleQuestion() {
@@ -192,4 +201,191 @@ test("renderRoot passes throwOnError:false and reads displayMode from data-displ
 test("warn() is inert without an onWarning callback", () => {
   const renderer = new MathRenderer();
   assert.doesNotThrow(() => renderer.warn("nobody listening"));
+});
+
+// renderFigure's parse-and-sanitize path needs a real DOMParser and document, so
+// the payload regressions live in the browser harness (see task-19-report.md).
+// These Node tests pin everything that is decidable without a DOM: the failure
+// routing, the URL-scheme predicate, the blocked-element table, and the labels.
+function fakeContainer() {
+  const children = [];
+  return { children, appendChild(node) { children.push(node); return node; } };
+}
+
+function captureFigureWarnings() {
+  const warnings = [];
+  figureWarnings.lastFailure = null;
+  figureWarnings.onWarning = (message) => warnings.push(String(message));
+  return warnings;
+}
+
+test("renderFigure returns null for a null diagram and appends nothing", () => {
+  const container = fakeContainer();
+  assert.equal(renderFigure(null, container), null);
+  assert.equal(renderFigure(undefined, container), null);
+  assert.deepEqual(container.children, []);
+});
+
+test("renderFigure fails loudly on a diagram with no SVG string and inserts nothing", () => {
+  for (const diagram of [{ caption: "Given: two lines" }, { svg: 42, caption: "x" }, { svg: "", caption: "x" }, { svg: "   " }, "not a diagram"]) {
+    const warnings = captureFigureWarnings();
+    const container = fakeContainer();
+    assert.equal(renderFigure(diagram, container), null, `${JSON.stringify(diagram)} must not render`);
+    assert.deepEqual(container.children, [], `${JSON.stringify(diagram)} must not insert markup`);
+    assert.equal(warnings.length, 1, `${JSON.stringify(diagram)} must warn exactly once`);
+    assert.ok(figureWarnings.lastFailure instanceof Error);
+    assert.match(figureWarnings.lastFailure.message, /svg/i);
+  }
+  figureWarnings.onWarning = null;
+  figureWarnings.lastFailure = null;
+});
+
+test("renderFigure warns through the module sink even with no onWarning registered", () => {
+  figureWarnings.onWarning = null;
+  figureWarnings.lastFailure = null;
+  const container = fakeContainer();
+  assert.equal(renderFigure({ svg: null }, container), null);
+  assert.ok(figureWarnings.lastFailure instanceof Error);
+  assert.deepEqual(container.children, []);
+  figureWarnings.lastFailure = null;
+});
+
+test("renderFigure requires a DOM container when there is a figure to render", () => {
+  captureFigureWarnings();
+  assert.throws(() => renderFigure({ svg: "<svg/>" }, undefined), TypeError);
+  assert.throws(() => renderFigure({ svg: "<svg/>" }, {}), TypeError);
+  figureWarnings.onWarning = null;
+  figureWarnings.lastFailure = null;
+});
+
+test("isUnsafeFigureUrl rejects script schemes including browser-tolerated obfuscation", () => {
+  for (const value of [
+    "javascript:alert(1)",
+    "JaVaScRiPt:alert(1)",
+    "java\tscript:alert(1)",
+    "java\nscript:alert(1)",
+    " javascript:alert(1)",
+    "javascript\t:alert(1)",
+    "\u0001javascript:alert(1)",
+    "\u0000java\u0000script:alert(1)",
+    "\u007fjavascript:alert(1)",
+    "data:text/html;base64,PHNjcmlwdD5hbGVydCgxKTwvc2NyaXB0Pg==",
+    "DATA:image/svg+xml,%3Csvg%3E",
+    "vbscript:msgbox(1)",
+    "file:///etc/passwd",
+    "blob:http://evil/x",
+  ]) {
+    assert.equal(isUnsafeFigureUrl(value), true, `must reject ${JSON.stringify(value)}`);
+  }
+});
+
+test("isUnsafeFigureUrl allows fragment, relative and http(s) references", () => {
+  for (const value of [
+    "#arrowhead",
+    "/assets/triangle.svg",
+    "sprite.svg#edge",
+    "https://example.com/figure.png",
+    "HTTP://EXAMPLE.COM/figure.png",
+    "",
+  ]) {
+    assert.equal(isUnsafeFigureUrl(value), false, `must allow ${JSON.stringify(value)}`);
+  }
+  assert.equal(isUnsafeFigureUrl(null), false);
+  assert.equal(isUnsafeFigureUrl(undefined), false);
+});
+
+test("FIGURE_BLOCKED_ELEMENTS names every behavior-carrying SVG element", () => {
+  assert.ok(Object.isFrozen(FIGURE_BLOCKED_ELEMENTS));
+  for (const name of [
+    "script", "foreignobject", "style", "handler", "listener", "discard",
+    "animate", "animatetransform", "animatemotion", "animatecolor", "set",
+  ]) {
+    assert.ok(FIGURE_BLOCKED_ELEMENTS.includes(name), `must block <${name}>`);
+  }
+  for (const name of FIGURE_BLOCKED_ELEMENTS) {
+    assert.equal(name, name.toLowerCase(), `${name} must be stored lowercased for case-insensitive matching`);
+  }
+  for (const drawing of ["path", "line", "rect", "circle", "text", "g", "defs", "marker", "title", "desc"]) {
+    assert.equal(FIGURE_BLOCKED_ELEMENTS.includes(drawing), false, `must not block <${drawing}>`);
+  }
+});
+
+test("DOMAIN_LABELS covers all eight domains with the official College Board names", () => {
+  assert.ok(Object.isFrozen(DOMAIN_LABELS));
+  assert.deepEqual(Object.keys(DOMAIN_LABELS).sort(), [
+    "AdvancedMath", "Algebra", "CraftAndStructure", "ExpressionOfIdeas",
+    "GeometryTrig", "InformationAndIdeas", "ProblemSolvingData", "StandardEnglishConventions",
+  ]);
+  assert.equal(domainLabel("InformationAndIdeas"), "Information and Ideas");
+  assert.equal(domainLabel("CraftAndStructure"), "Craft and Structure");
+  assert.equal(domainLabel("ExpressionOfIdeas"), "Expression of Ideas");
+  assert.equal(domainLabel("StandardEnglishConventions"), "Standard English Conventions");
+  assert.equal(domainLabel("Algebra"), "Algebra");
+  assert.equal(domainLabel("AdvancedMath"), "Advanced Math");
+  assert.equal(domainLabel("ProblemSolvingData"), "Problem-Solving and Data Analysis");
+  assert.equal(domainLabel("GeometryTrig"), "Geometry and Trigonometry");
+});
+
+test("every domain and skill in RW_SLOTS and MATH_SLOTS has a display label", () => {
+  const slots = [...RW_SLOTS, ...MATH_SLOTS];
+  const domains = new Set(slots.map((slot) => slot.domain));
+  const skills = new Set(slots.map((slot) => slot.skill));
+  for (const section of SECTIONS) {
+    for (const domain of section.domains) assert.equal(domains.has(domain), true, `${domain} is declared in config but unused by a slot`);
+  }
+  assert.equal(skills.size, 26, `expected 26 distinct skills, saw ${skills.size}`);
+  assert.equal(Object.keys(SKILL_LABELS).length, 26);
+  assert.equal(Object.keys(DOMAIN_LABELS).length, 8);
+  for (const domain of domains) {
+    assert.ok(Object.hasOwn(DOMAIN_LABELS, domain), `no label for domain ${domain}`);
+    assert.equal(typeof domainLabel(domain), "string");
+    assert.ok(domainLabel(domain).length > 0, `empty label for domain ${domain}`);
+  }
+  for (const skill of skills) {
+    assert.ok(Object.hasOwn(SKILL_LABELS, skill), `no label for skill ${skill}`);
+    assert.equal(typeof skillLabel(skill), "string");
+    assert.ok(skillLabel(skill).length > 0, `empty label for skill ${skill}`);
+  }
+});
+
+test("skill labels read as the names a teacher uses, not camel-case splits", () => {
+  assert.ok(Object.isFrozen(SKILL_LABELS));
+  assert.equal(skillLabel("WordsInContext"), "Words in Context");
+  assert.equal(skillLabel("RhetoricalSynthesis"), "Rhetorical Synthesis");
+  assert.equal(skillLabel("TextStructurePurpose"), "Text Structure and Purpose");
+  assert.equal(skillLabel("CrossTextConnections"), "Cross-Text Connections");
+  assert.equal(skillLabel("CentralIdeas"), "Central Ideas and Details");
+  assert.equal(skillLabel("CommandEvidenceTextual"), "Command of Evidence — Textual");
+  assert.equal(skillLabel("CommandEvidenceQuantitative"), "Command of Evidence — Quantitative");
+  assert.equal(skillLabel("FormStructure"), "Form and Structure");
+  assert.equal(skillLabel("LinearEqIneq"), "Linear Equations and Inequalities");
+  assert.equal(skillLabel("LinearTwoVarSystems"), "Two-Variable Linear Systems");
+  assert.equal(skillLabel("WordToAlgebra"), "Word-to-Algebra Translation");
+  assert.equal(skillLabel("ExponentialRational"), "Exponential and Rational Functions");
+  assert.equal(skillLabel("ParameterPerturbation"), "Parameter Perturbation");
+  assert.equal(skillLabel("RatiosProportions"), "Ratios, Proportions, and Percentages");
+  assert.equal(skillLabel("StatisticsMarginError"), "Statistics and Margin of Error");
+  assert.equal(skillLabel("ProbabilityStudyDesign"), "Probability and Study Design");
+  assert.equal(skillLabel("CirclesCoordinate"), "Circles and Coordinate Geometry");
+  assert.equal(skillLabel("RightTriangleTrig"), "Right-Triangle Trigonometry");
+  assert.equal(skillLabel("VolumeArea"), "Volume, Area, and Cross-Sections");
+  for (const label of Object.values(SKILL_LABELS)) {
+    assert.equal(/[A-Z]{2}/.test(label), false, `${label} must not read as an identifier`);
+    assert.equal(/[a-z][A-Z]/.test(label), false, `${label} must not contain camel case`);
+  }
+});
+
+test("an unknown domain or skill label throws instead of falling back to camel-case splitting", () => {
+  assert.throws(() => domainLabel("QuantumReasoning"), /QuantumReasoning/);
+  assert.throws(() => skillLabel("QuantumReasoning"), /QuantumReasoning/);
+  assert.throws(() => domainLabel("ProblemSolvingData "), Error);
+  for (const key of ["constructor", "__proto__", "toString", "valueOf", "hasOwnProperty"]) {
+    assert.throws(() => domainLabel(key), Error, `${key} must not resolve through the prototype`);
+    assert.throws(() => skillLabel(key), Error, `${key} must not resolve through the prototype`);
+  }
+  for (const key of [undefined, null, 42, {}, ["Algebra"]]) {
+    assert.throws(() => domainLabel(key), TypeError);
+    assert.throws(() => skillLabel(key), TypeError);
+  }
+  assert.throws(() => domainLabel("GeometryAndTrigonometry"), /unknown domain label/);
 });
