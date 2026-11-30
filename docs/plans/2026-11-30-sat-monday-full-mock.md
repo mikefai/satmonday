@@ -1557,7 +1557,7 @@ The calibration uses synthetic banks with the real difficulty-band shape, becaus
 // Usage: node tools/calibrate.mjs [--real]
 //   --real  calibrate against data/*.js banks instead of synthetic ones
 import { estimateTheta } from "../src/irt.js";
-import { SECTION_IDS, sectionConfig, ROUTING, BAND_MAPS, PRETEST_SLOTS, IRT_LIMITS, SCALE } from "../src/config.js";
+import { SECTION_IDS, sectionConfig, ROUTING, BAND_MAPS, PRETEST_SLOTS, IRT_LIMITS } from "../src/config.js";
 
 const REAL = process.argv.includes("--real");
 const TRIALS = 4000;
@@ -1619,13 +1619,6 @@ function simulate(theta, bank, random) {
   return bank
     .filter((item) => item.scored !== false)
     .map((item) => ({ item, correct: random() < probability(theta, item) }));
-}
-
-function scaledFromTheta(sectionId, theta, anchors) {
-  const { min, max } = anchors[sectionId];
-  const raw = SCALE.min + (SCALE.max - SCALE.min) * ((theta - min) / (max - min));
-  const clamped = Math.min(SCALE.max, Math.max(SCALE.min, raw));
-  return SCALE.increment * Math.round(clamped / SCALE.increment);
 }
 
 function perfect(bank) {
@@ -2079,11 +2072,19 @@ export function totalScore(rwResult, mathResult) {
 
 function logitContribution(theta, item, correct) {
   const { a, b, c } = item.irt;
-  const p = c + (1 - c) / (1 + Math.exp(-a * (theta - b)));
-  const clamped = Math.min(Math.max(p, 1e-12), 1 - 1e-12);
-  // Signed log-likelihood contribution: positive when the response agrees with
-  // what the model expected at this theta, negative when it does not.
-  return correct ? Math.log(clamped) : Math.log(1 - clamped);
+  const raw = c + (1 - c) / (1 + Math.exp(-a * (theta - b)));
+  // Clamped so the (1 - p) denominator cannot blow up on a near-certain item.
+  const p = Math.min(Math.max(raw, 1e-6), 1 - 1e-6);
+  // The 3PL score function: the gradient of this item's log-likelihood with
+  // respect to theta, in logit units. It is the right quantity for "how far did
+  // this response move the estimate" because it is signed by correctness,
+  // scales with discrimination a, and grows with surprise -- a missed easy
+  // high-discrimination item produces a far larger negative value than a
+  // missed hard low-discrimination one, which is the blueprint's central point.
+  // A plain log-likelihood term cannot serve here: log(p) and log(1 - p) are
+  // both negative, so every response would read as a downward contribution.
+  const r = correct ? 1 : 0;
+  return (a * (r - p) * (p - c)) / ((1 - p) * (1 - c));
 }
 
 export function itemContributions(theta, bank, answers) {
@@ -2108,9 +2109,9 @@ export function itemContributions(theta, bank, answers) {
 - [ ] **Step 4: Run the tests to verify they pass**
 
 Run: `node --test tests/scoring.test.mjs`
-Expected: PASS, 12 tests, 0 failures.
+Expected: PASS, 13 tests, 0 failures.
 
-If `an easy high-discrimination miss shows a larger negative contribution…` fails, the sign convention in `logitContribution` is inverted — a wrong answer must produce a negative value, and the more surprising the miss, the more negative.
+If `an easy high-discrimination miss shows a larger negative contribution…` fails, check the sign convention in `logitContribution` first: a correct answer must produce a positive value, a wrong answer a negative one, and the more surprising the miss the more negative. Contributions are unbounded — a near-certain easy item missed outright can exceed −50 logits — so Task 25 scales its bars against the section maximum rather than a fixed axis.
 
 - [ ] **Step 5: Run the whole suite**
 
@@ -4692,7 +4693,7 @@ For each section, call `sectionScore(sectionId, bankFor(sectionId, "m1"), state.
 
 - [ ] **Step 3: Render the θ-contribution chart**
 
-`renderContributionChart` takes `itemContributions(theta, [...m1Bank, ...m2Bank], allAnswers)` for the section and draws one horizontal bar per **scored** item, ordered by slot. Bar length is proportional to `logits`, positive right and negative left of a zero axis, colored by sign *and* labeled with a `+`/`−` glyph and the item's difficulty word so color is never the only signal. Each bar's `aria-label` reads `Question N, <difficulty>, <correct|incorrect>, moved your score estimate <±X.XX> logits`.
+`renderContributionChart` takes `itemContributions(theta, [...m1Bank, ...m2Bank], allAnswers)` for the section and draws one horizontal bar per **scored** item, ordered by slot. Bar length is proportional to `logits` **scaled against the largest absolute contribution in that section** — the values are unbounded, so a fixed axis would let one surprising miss flatten every other bar — positive right and negative left of a zero axis, colored by sign *and* labeled with a `+`/`−` glyph and the item's difficulty word so color is never the only signal. Each bar's `aria-label` reads `Question N, <difficulty>, <correct|incorrect>, moved your score estimate <±X.XX> logits`.
 
 Pretest items are excluded from the chart entirely, and a footnote says: `Two items in each module are unscored field-test items and are not shown.` Do not identify which ones.
 
