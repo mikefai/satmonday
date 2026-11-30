@@ -2,7 +2,7 @@
 // Usage: node tools/calibrate.mjs [--real]
 //   --real  calibrate against data/*.js banks instead of synthetic ones
 import { estimateTheta } from "../src/irt.js";
-import { SECTION_IDS, sectionConfig, ROUTING, BAND_MAPS, PRETEST_SLOTS, IRT_LIMITS, SCALE } from "../src/config.js";
+import { SECTION_IDS, sectionConfig, ROUTING, BAND_MAPS, PRETEST_SLOTS, IRT_LIMITS } from "../src/config.js";
 
 const REAL = process.argv.includes("--real");
 const TRIALS = 4000;
@@ -64,13 +64,6 @@ function simulate(theta, bank, random) {
   return bank
     .filter((item) => item.scored !== false)
     .map((item) => ({ item, correct: random() < probability(theta, item) }));
-}
-
-function scaledFromTheta(sectionId, theta, anchors) {
-  const { min, max } = anchors[sectionId];
-  const raw = SCALE.min + (SCALE.max - SCALE.min) * ((theta - min) / (max - min));
-  const clamped = Math.min(SCALE.max, Math.max(SCALE.min, raw));
-  return SCALE.increment * Math.round(clamped / SCALE.increment);
 }
 
 function perfect(bank) {
