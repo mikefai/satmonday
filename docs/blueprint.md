@@ -136,24 +136,60 @@ Pretest items are excluded from `L` unconditionally.
 
 **[ADD] Section scores are multiples of 10, range 200–800.** College Board reports
 section scores in 10-point increments; a simulator reporting 613 is visibly fake.
-Mapping:
+
+**[FIX] A fixed linear θ → score map does not reach 800.** Mapping θ ∈ [−3.5, +3.5]
+linearly onto [200, 800] looks natural and is wrong in practice: EAP with a standard
+normal prior shrinks toward 0, so a *perfect* performance on the harder path — 45
+scored items, all correct — estimates at only θ̂ ≈ 3.05, which maps to 761. A student
+who answers everything correctly must see 800, or the instrument reads as broken.
+
+SAT Monday therefore anchors the scale **empirically per section**, using two θ values
+computed from that section's own banks by `tools/calibrate.mjs`:
 
 ```
-raw   = 500 + θ̂ · (300 / 3.5)          // θ ∈ [−3.5, +3.5] → [200, 800]
-clamp raw to [200, 800]
-scaled = 10 · round(raw / 10)
+θmax(section) = EAP θ for every scored item correct on the HARDER path (M1 + M2-hard)
+θmin(section) = EAP θ for every scored item wrong   on the EASIER path (M1 + M2-easy)
+
+scaled = 200 + 600 · (θ̂ − θmin) / (θmax − θmin)
+clamp to [200, 800]
+scaled = 10 · round(scaled / 10)
 ```
+
+This makes 800 exactly attainable (a perfect harder-path performance is the anchor) and
+200 exactly attainable, and it is honest about what the scale is: an anchoring to *this*
+bank's achievable range, not a reproduction of College Board's equating tables. The
+anchors are calibrated constants in `src/config.js`, frozen into a test the same way the
+routing cuts are, and recomputed whenever a bank changes.
 
 Total score = R&W scaled + Math scaled, range 400–1600, also a multiple of 10.
 
-**[FIX] The easier-path ceiling is derived, not hardcoded.** The outline states the
-easier Module 2 "caps the final section score at approximately 600–630". SAT Monday
-computes the true ceiling per section as the scaled score produced by a **perfect
-response vector on the easier path** (every scored Module 1 item plus every scored
-easier Module 2 item correct), and uses that number. It falls in the 600–630 band if
-and only if the bank's `a`/`b` parameters are calibrated sensibly; if it lands outside
-the band the bank is misparameterized and the validator fails. This turns a magic
-constant into a property of the item bank that the tests police.
+**[FIX] The easier-path ceiling is a configured policy constant, not a derived value.**
+An earlier draft of this blueprint proposed computing the ceiling as the score produced
+by a perfect response vector on the easier path, on the theory that it would land in the
+600–630 band if the item parameters were sensible. It does not, and it cannot. Computed
+against the blueprint's own band allocations, a perfect easier-path performance yields
+θ̂ ≈ 2.62 and a score near 720 under any monotone θ → score map, because EAP saturates
+toward the top of the grid whenever every item is correct — the difficulty of the items
+barely moves the estimate once nothing is missed.
+
+The reason is that the real 600–630 cap is **not an IRT emergent property at all**. It is
+an administrative consequence of College Board's equating: the easier Module 2 simply
+carries a raw-to-scaled conversion table that tops out lower. No amount of item-parameter
+tuning reproduces it from θ alone.
+
+SAT Monday therefore configures the ceiling directly:
+
+```
+EASY_PATH_CEILING = { rw: 620, math: 620 }
+```
+
+620 is the midpoint of the documented 600–630 band. The validator asserts each value lies
+inside that band, and asserts the two invariants that actually matter and *are* emergent:
+the ceiling is strictly below 800, and it is strictly below the harder path's anchored
+maximum. What stays derived is the **cost of the route** — the gap between the examinee's
+uncapped anchored score and the applied ceiling — which is computed per attempt from real
+responses, not configured.
+
 
 **[ADD] Every scaled score in the UI carries the disclaimer**
 `nonofficial, uncalibrated heuristic — not a College Board score prediction`, verbatim,

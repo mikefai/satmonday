@@ -805,7 +805,10 @@ test("estimateTheta returns a high theta for an all-correct vector without diver
   const responses = [easy, medium, hard].map((i) => ({ item: i, correct: true }));
   const { theta, sd } = estimateTheta(responses);
   assert.ok(Number.isFinite(theta));
-  assert.ok(theta > 1.0, `expected theta > 1.0, got ${theta}`);
+  // Three items carry little evidence, so the standard normal prior shrinks the
+  // estimate hard: the true EAP value here is about +0.63, not the +2 or +3 a
+  // 45-item module would produce. Assert the sign and the bound, not a magnitude.
+  assert.ok(theta > 0.3, `expected theta > 0.3, got ${theta}`);
   assert.ok(theta < 4.0, `EAP must be pulled back by the prior, got ${theta}`);
   assert.ok(sd > 0 && sd < 1.5);
 });
@@ -814,7 +817,11 @@ test("estimateTheta returns a low theta for an all-wrong vector without divergin
   const responses = [easy, medium, hard].map((i) => ({ item: i, correct: false }));
   const { theta, sd } = estimateTheta(responses);
   assert.ok(Number.isFinite(theta));
-  assert.ok(theta < -1.0, `expected theta < -1.0, got ${theta}`);
+  // About -1.06. Less extreme than the all-correct case is +0.63, in magnitude
+  // terms, because c = 0.25 makes an all-wrong vector more diagnostic than an
+  // all-correct one: guessing all three right is unlikely, so missing all three
+  // is stronger evidence of low ability than getting all three is of high.
+  assert.ok(theta < -0.5, `expected theta < -0.5, got ${theta}`);
   assert.ok(theta > -4.0);
   assert.ok(sd > 0);
 });
@@ -1002,14 +1009,17 @@ git commit -m "feat: add 3PL IRT engine with EAP ability estimation and pretest 
   - `RW_SLOTS: Array<{ slot, domain, skill, type }>` — 27 entries
   - `MATH_SLOTS: Array<{ slot, domain, skill, type }>` — 22 entries
   - `ROUTING` — `{ thetaCut: { rw: number, math: number }, equivalentRawThreshold: { rw:{correct,scored}, math:{correct,scored} } }`
-  - `SCALE` — `{ thetaRange: 3.5, center: 500, min: 200, max: 800, increment: 10 }`
+  - `SCALE` — `{ min: 200, max: 800, increment: 10, thetaAnchors: { rw: { min, max }, math: { min, max } } }`
+  - `EASY_PATH_CEILING` — `{ rw: 620, math: 620 }`
   - `EASY_PATH_CEILING_BAND` — `{ min: 600, max: 630 }`
   - `sectionConfig(sectionId) -> SectionConfig`
   - `moduleKey(sectionId, tier) -> string` where tier is `"m1" | "easy" | "hard"`
   - `slotsFor(sectionId) -> Array`
   - `totalTimedSeconds() -> number` (= 8040)
 
-`ROUTING.thetaCut` starts as a placeholder pair `{ rw: 0, math: 0 }`. Task 6 replaces those with calibrated values. Nothing else may hardcode a routing threshold.
+`ROUTING.thetaCut` and `SCALE.thetaAnchors` both start as placeholders — cuts `{ rw: 0, math: 0 }`, anchors `{ min: -2, max: 3 }` per section. Task 6 replaces all of them with calibrated values. Nothing else may hardcode a routing threshold or a scale anchor.
+
+`EASY_PATH_CEILING` is the one scoring constant that is deliberately **not** derived: see blueprint §4.3. A perfect easier-path performance estimates at θ̂ ≈ 2.6 regardless of item difficulty, because EAP saturates when nothing is missed, so no monotone θ → score map reproduces College Board's 600–630 cap. The cap is an administrative equating rule, so it is configured as one.
 
 - [ ] **Step 1: Write the failing tests**
 
@@ -1146,9 +1156,26 @@ test("irt limits and band boundaries are ordered and non-overlapping", () => {
   assert.equal(c.spr, 0);
 });
 
-test("scale produces multiples of 10 between 200 and 800", () => {
-  assert.deepEqual(SCALE, { thetaRange: 3.5, center: 500, min: 200, max: 800, increment: 10 });
+test("scale maps the anchored theta range onto multiples of 10 between 200 and 800", () => {
+  assert.equal(SCALE.min, 200);
+  assert.equal(SCALE.max, 800);
+  assert.equal(SCALE.increment, 10);
+  for (const sectionId of SECTION_IDS) {
+    const anchors = SCALE.thetaAnchors[sectionId];
+    assert.ok(Number.isFinite(anchors.min) && Number.isFinite(anchors.max));
+    assert.ok(anchors.min < anchors.max, `${sectionId} anchors inverted`);
+  }
+});
+
+test("the easy-path ceiling is a configured policy constant inside the documented band", () => {
   assert.deepEqual(EASY_PATH_CEILING_BAND, { min: 600, max: 630 });
+  for (const sectionId of SECTION_IDS) {
+    const ceiling = EASY_PATH_CEILING[sectionId];
+    assert.equal(ceiling % 10, 0);
+    assert.ok(ceiling >= EASY_PATH_CEILING_BAND.min && ceiling <= EASY_PATH_CEILING_BAND.max,
+      `${sectionId} ceiling ${ceiling} outside the documented band`);
+    assert.ok(ceiling < SCALE.max, "the ceiling must leave room below 800 or the cap cannot bite");
+  }
 });
 
 test("moduleKey and slotsFor resolve correctly", () => {
@@ -1291,7 +1318,20 @@ export const ROUTING = deepFreeze({
   equivalentRawThreshold: { rw: { correct: 16, scored: 25 }, math: { correct: 13, scored: 20 } },
 });
 
-export const SCALE = deepFreeze({ thetaRange: 3.5, center: 500, min: 200, max: 800, increment: 10 });
+export const SCALE = deepFreeze({
+  min: 200,
+  max: 800,
+  increment: 10,
+  // Anchors are produced by `node tools/calibrate.mjs --real`: thetaMax is the EAP
+  // estimate for every scored item correct on the harder path, thetaMin for every
+  // scored item wrong on the easier path. Anchoring makes 800 exactly attainable;
+  // a fixed linear map does not, because EAP shrinkage caps a perfect run near 3.05.
+  thetaAnchors: { rw: { min: -2, max: 3 }, math: { min: -2, max: 3 } },
+});
+
+// Configured, not derived — see blueprint §4.3. College Board's 600-630 cap is an
+// administrative equating rule, and no monotone theta-to-score map reproduces it.
+export const EASY_PATH_CEILING = deepFreeze({ rw: 620, math: 620 });
 export const EASY_PATH_CEILING_BAND = deepFreeze({ min: 600, max: 630 });
 
 export function sectionConfig(sectionId) {
@@ -1572,10 +1612,19 @@ function simulate(theta, bank, random) {
     .map((item) => ({ item, correct: random() < probability(theta, item) }));
 }
 
-function scaledFromTheta(theta) {
-  const raw = SCALE.center + theta * (300 / SCALE.thetaRange);
+function scaledFromTheta(sectionId, theta, anchors) {
+  const { min, max } = anchors[sectionId];
+  const raw = SCALE.min + (SCALE.max - SCALE.min) * ((theta - min) / (max - min));
   const clamped = Math.min(SCALE.max, Math.max(SCALE.min, raw));
   return SCALE.increment * Math.round(clamped / SCALE.increment);
+}
+
+function perfect(bank) {
+  return bank.filter((item) => item.scored !== false).map((item) => ({ item, correct: true }));
+}
+
+function allWrong(bank) {
+  return bank.filter((item) => item.scored !== false).map((item) => ({ item, correct: false }));
 }
 
 async function loadRealBanks() {
@@ -1602,59 +1651,73 @@ for (const sectionId of SECTION_IDS) {
     counts.sort((a, b) => a - b);
     const median = counts[Math.floor(counts.length / 2)];
     if (median >= threshold.correct) {
-      cut = Number(theta.toFixed(2));
+      cut = Number(theta.toFixed(3));
       break;
     }
   }
 
-  // Easy-path ceiling: perfect responses on Module 1 plus the easier Module 2.
+  // Scale anchors: the top is a perfect run on the HARDER path, the bottom a
+  // total failure on the EASIER path. Anchoring is what makes 800 attainable;
+  // a fixed linear map is not, because EAP shrinkage caps a perfect run near 3.05.
+  const hardBank = REAL
+    ? (await loadRealBanks())[`${sectionId}-m2-hard`]
+    : syntheticBank(sectionId, "m2Hard", makeRandom(SEED));
   const easyBank = REAL
-    ? [...bank, ...(await loadRealBanks())[`${sectionId}-m2-easy`]]
-    : [...syntheticBank(sectionId, "m1", makeRandom(SEED)), ...syntheticBank(sectionId, "m2Easy", makeRandom(SEED))];
-  const perfect = easyBank
-    .filter((item) => item.scored !== false)
-    .map((item) => ({ item, correct: true }));
-  const ceiling = scaledFromTheta(estimateTheta(perfect).theta);
+    ? (await loadRealBanks())[`${sectionId}-m2-easy`]
+    : syntheticBank(sectionId, "m2Easy", makeRandom(SEED));
+  const anchors = {
+    max: Number(estimateTheta(perfect([...bank, ...hardBank])).theta.toFixed(4)),
+    min: Number(estimateTheta(allWrong([...bank, ...easyBank])).theta.toFixed(4)),
+  };
 
   report[sectionId] = {
     scoredPerModule: config.scoredPerModule,
     rawThreshold: threshold,
     thetaCut: cut,
-    easyPathCeiling: ceiling,
+    thetaAnchors: anchors,
     bank: REAL ? "real" : "synthetic",
   };
 }
 
 console.log(JSON.stringify(report, null, 2));
-console.log("\nPaste the thetaCut values into ROUTING.thetaCut in src/config.js.");
-const band = [600, 630];
+console.log("\nPaste thetaCut into ROUTING.thetaCut and thetaAnchors into SCALE.thetaAnchors in src/config.js.");
 for (const sectionId of SECTION_IDS) {
-  const { easyPathCeiling } = report[sectionId];
-  const ok = easyPathCeiling >= band[0] && easyPathCeiling <= band[1];
-  console.log(`${sectionId} easy-path ceiling ${easyPathCeiling} ${ok ? "OK" : "OUTSIDE 600-630 — bank parameters are wrong"}`);
+  const { thetaAnchors } = report[sectionId];
+  const span = thetaAnchors.max - thetaAnchors.min;
+  console.log(`${sectionId}: anchor span ${span.toFixed(3)} ${span > 4 ? "OK" : "TOO NARROW — bank lacks difficulty range"}`);
 }
 ```
 
 - [ ] **Step 6: Run the calibration and freeze the cuts**
 
 Run: `node tools/calibrate.mjs`
-Expected: JSON with `rw.thetaCut` and `math.thetaCut` as finite numbers in roughly [−0.5, +1.0], and both ceilings reported. Record the exact printed values.
+Expected: JSON with `thetaCut` as a finite number in roughly [−0.5, +1.0] and a `thetaAnchors` object per section whose span exceeds 4. Record the exact printed values.
 
-Then edit `src/config.js`, replacing the placeholder:
+Then edit `src/config.js`, replacing both placeholders:
 
 ```javascript
 export const ROUTING = deepFreeze({
-  thetaCut: { rw: <printed rw value>, math: <printed math value> },
+  thetaCut: { rw: <printed rw thetaCut>, math: <printed math thetaCut> },
   equivalentRawThreshold: { rw: { correct: 16, scored: 25 }, math: { correct: 13, scored: 20 } },
 });
 ```
 
-Add a comment above it naming the derivation:
+and inside `SCALE`:
 
 ```javascript
-// thetaCut values are produced by `node tools/calibrate.mjs` against a synthetic
-// bank shaped like Module 1, and re-verified against the real bank in Task 17.
-// They are not College Board policy; no published routing rule exists.
+  thetaAnchors: {
+    rw: { min: <printed rw min>, max: <printed rw max> },
+    math: { min: <printed math min>, max: <printed math max> },
+  },
+```
+
+Add a comment above each naming the derivation:
+
+```javascript
+// thetaCut and thetaAnchors are produced by `node tools/calibrate.mjs` against a
+// synthetic bank shaped like the real one, and re-verified against the real bank
+// in Task 18. Neither is College Board policy; no published routing rule or
+// public equating table exists.
 ```
 
 - [ ] **Step 7: Add the calibration freeze test**
@@ -1703,18 +1766,19 @@ git commit -m "feat: add MST routing with empirically calibrated theta cuts"
 - Test: `tests/scoring.test.mjs`
 
 **Interfaces:**
-- Consumes: `estimateTheta`, `information` from `src/irt.js`; `gradeQuestion` from `src/grading.js`; `SCALE`, `sectionConfig`, `EASY_PATH_CEILING_BAND` from `src/config.js`
+- Consumes: `estimateTheta`, `information` from `src/irt.js`; `gradeQuestion` from `src/grading.js`; `SCALE`, `EASY_PATH_CEILING`, `EASY_PATH_CEILING_BAND`, `sectionConfig` from `src/config.js`
 - Produces:
-  - `scaledFromTheta(theta: number) -> number` — multiple of 10, clamped to [200, 800]
-  - `easyPathCeiling(sectionId, m1Bank, m2EasyBank) -> number`
-  - `hardPathMaximum(sectionId, m1Bank, m2HardBank) -> number`
+  - `scaledFromTheta(sectionId: string, theta: number) -> number` — anchored linear map, multiple of 10, clamped to [200, 800]
+  - `easyPathCeiling(sectionId) -> number` — the **configured** policy constant from `EASY_PATH_CEILING`, not a computed value
+  - `ceilingWithinBand(sectionId) -> boolean`
+  - `easyPathMaximum(sectionId, m1Bank, m2EasyBank) -> number` — diagnostic: the anchored score a perfect easier-path run earns *before* the cap
+  - `hardPathMaximum(sectionId, m1Bank, m2HardBank) -> number` — diagnostic: the anchored score a perfect harder-path run earns; equals 800 by anchor construction
   - `sectionScore(sectionId, m1Bank, m1Answers, tier, m2Bank, m2Answers) -> SectionResult`
     where `SectionResult` is `{ theta, sd, rawScaled, ceiling, scaled, capped, tier, costOfRoute, correctScored, scoredCount }`
   - `totalScore(rwResult, mathResult) -> number`
   - `itemContributions(theta, bank, answers) -> Array<{ questionId, slot, difficulty, domain, skill, correct, scored, logits, information }>`
-  - `ceilingWithinBand(ceiling) -> boolean`
 
-`costOfRoute` is 0 on the hard path. On the easy path it is `scaledFromTheta(thetaUncapped) − scaled`, i.e. what the same Module 2 performance would have been worth had the examinee routed hard — computed by re-estimating θ on Module 1 plus the *harder* Module 2 bank is not possible at that point, so it is defined instead as the gap between the uncapped θ score and the applied ceiling, floored at 0. Document this definition in the module header comment so nobody mistakes it for a counterfactual hard-path score.
+`costOfRoute` is 0 on the hard path. On the easy path it is `rawScaled − ceiling` when the cap bites, else 0 — the gap between what the anchored estimate earned and what the administrative cap allows. It is **not** a counterfactual harder-path score; the harder bank is never administered to an easy-path examinee. Document this in the module header comment.
 
 - [ ] **Step 1: Write the failing tests**
 
@@ -1723,8 +1787,8 @@ git commit -m "feat: add MST routing with empirically calibrated theta cuts"
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
-  scaledFromTheta, easyPathCeiling, hardPathMaximum, sectionScore, totalScore,
-  itemContributions, ceilingWithinBand,
+  scaledFromTheta, easyPathCeiling, easyPathMaximum, hardPathMaximum, sectionScore,
+  totalScore, itemContributions, ceilingWithinBand,
 } from "../src/scoring.js";
 import { SCALE, EASY_PATH_CEILING_BAND } from "../src/config.js";
 
@@ -1748,41 +1812,61 @@ function makeBank(sectionId, tier, count, bandB, c = 0.25) {
 const allRight = (bank) => Object.fromEntries(bank.map((q) => [q.id, "A"]));
 const allWrong = (bank) => Object.fromEntries(bank.map((q) => [q.id, "D"]));
 
-test("scaledFromTheta maps the theta range onto multiples of 10 in [200,800]", () => {
-  assert.equal(scaledFromTheta(0), 500);
-  assert.equal(scaledFromTheta(SCALE.thetaRange), 800);
-  assert.equal(scaledFromTheta(-SCALE.thetaRange), 200);
-  assert.equal(scaledFromTheta(100), 800);
-  assert.equal(scaledFromTheta(-100), 200);
-  for (const theta of [-3, -1.5, -0.25, 0.75, 2.5]) {
-    const value = scaledFromTheta(theta);
-    assert.equal(value % 10, 0, `theta ${theta} produced ${value}`);
-    assert.ok(value >= 200 && value <= 800);
+test("scaledFromTheta maps the anchored range onto multiples of 10 in [200,800]", () => {
+  for (const sectionId of ["rw", "math"]) {
+    const { min, max } = SCALE.thetaAnchors[sectionId];
+    assert.equal(scaledFromTheta(sectionId, min), 200);
+    assert.equal(scaledFromTheta(sectionId, max), 800);
+    assert.equal(scaledFromTheta(sectionId, 100), 800);
+    assert.equal(scaledFromTheta(sectionId, -100), 200);
+    const mid = (min + max) / 2;
+    assert.equal(scaledFromTheta(sectionId, mid), 500);
+    for (const theta of [min + 0.5, mid - 0.75, mid + 0.25, max - 0.5]) {
+      const value = scaledFromTheta(sectionId, theta);
+      assert.equal(value % 10, 0, `theta ${theta} produced ${value}`);
+      assert.ok(value >= 200 && value <= 800);
+    }
   }
 });
 
-test("scaledFromTheta rounds to the nearest 10, not down", () => {
-  const raw = SCALE.center + 0.18 * (300 / SCALE.thetaRange);
-  assert.equal(scaledFromTheta(0.18), SCALE.increment * Math.round(raw / SCALE.increment));
+test("scaledFromTheta is monotone increasing and rounds to the nearest 10", () => {
+  const { min, max } = SCALE.thetaAnchors.rw;
+  const points = [min, min + 1, (min + max) / 2, max - 1, max].map((t) => scaledFromTheta("rw", t));
+  for (let i = 1; i < points.length; i += 1) assert.ok(points[i] >= points[i - 1]);
+  const span = max - min;
+  const theta = min + span * 0.4;
+  const exact = 200 + 600 * 0.4;
+  assert.equal(scaledFromTheta("rw", theta), 10 * Math.round(exact / 10));
 });
 
-test("a perfect easy path is capped below a perfect hard path", () => {
+test("scaledFromTheta returns the floor for a non-finite theta", () => {
+  assert.equal(scaledFromTheta("rw", NaN), 200);
+  assert.equal(scaledFromTheta("rw", Infinity), 800);
+});
+
+test("the configured ceiling sits inside the documented band and below the harder path's maximum", () => {
   const m1 = makeBank("rw", "m1", 25, -0.2);
   const easy = makeBank("rw", "m2Easy", 25, -1.4);
   const hard = makeBank("rw", "m2Hard", 25, 1.8);
-  const ceiling = easyPathCeiling("rw", m1, easy);
-  const max = hardPathMaximum("rw", m1, hard);
-  assert.ok(max > ceiling, `hard max ${max} must exceed easy ceiling ${ceiling}`);
-  assert.equal(max, 800);
-  assert.ok(ceilingWithinBand(ceiling) || ceiling < EASY_PATH_CEILING_BAND.max);
+  for (const sectionId of ["rw", "math"]) {
+    assert.equal(ceilingWithinBand(sectionId), true);
+    const ceiling = easyPathCeiling(sectionId);
+    assert.ok(ceiling >= EASY_PATH_CEILING_BAND.min && ceiling <= EASY_PATH_CEILING_BAND.max);
+    assert.equal(ceiling % 10, 0);
+  }
+  const uncappedEasy = easyPathMaximum("rw", m1, easy);
+  const hardMax = hardPathMaximum("rw", m1, hard);
+  assert.ok(uncappedEasy > easyPathCeiling("rw"),
+    `a perfect easier-path run (${uncappedEasy}) must exceed the cap (${easyPathCeiling("rw")}) or the cap cannot bite`);
+  assert.ok(hardMax > easyPathCeiling("rw"));
+  assert.ok(hardMax > uncappedEasy, `harder path ${hardMax} must beat easier path ${uncappedEasy}`);
 });
 
-test("ceilingWithinBand checks the 600-630 band", () => {
+test("ceilingWithinBand rejects a value outside 600-630", () => {
   assert.equal(EASY_PATH_CEILING_BAND.min, 600);
   assert.equal(EASY_PATH_CEILING_BAND.max, 630);
-  assert.equal(ceilingWithinBand(620), true);
-  assert.equal(ceilingWithinBand(590), false);
-  assert.equal(ceilingWithinBand(640), false);
+  assert.equal(ceilingWithinBand("rw"), true);
+  assert.throws(() => ceilingWithinBand("science"));
 });
 
 test("sectionScore caps an easy-path result and reports the cost", () => {
@@ -1807,7 +1891,10 @@ test("sectionScore does not cap a hard-path result", () => {
   assert.equal(result.capped, false);
   assert.equal(result.ceiling, null);
   assert.equal(result.costOfRoute, 0);
-  assert.equal(result.scaled, 800);
+  assert.equal(result.scaled, result.rawScaled);
+  assert.equal(result.scaled % 10, 0);
+  assert.ok(result.scaled > easyPathCeiling("math"),
+    `an uncapped harder-path run (${result.scaled}) must beat the easier-path cap (${easyPathCeiling("math")})`);
 });
 
 test("a weak performance produces a low score and is not reported as capped", () => {
@@ -1883,22 +1970,36 @@ Expected: FAIL with `Cannot find module ... src/scoring.js`.
 
 ```javascript
 // Score reporting. costOfRoute is NOT a counterfactual hard-path score: on the
-// easy path it is the gap between the uncapped theta-derived score and the
-// applied ceiling, floored at zero. The harder Module 2 bank is never
-// administered to an easy-path examinee, so no true counterfactual exists.
+// easy path it is the gap between the uncapped anchored score and the applied
+// policy ceiling. The harder Module 2 bank is never administered to an
+// easy-path examinee, so no true counterfactual exists.
 import { estimateTheta, information } from "./irt.js";
 import { gradeQuestion } from "./grading.js";
-import { SCALE, EASY_PATH_CEILING_BAND, sectionConfig } from "./config.js";
+import { SCALE, EASY_PATH_CEILING, EASY_PATH_CEILING_BAND, sectionConfig } from "./config.js";
 
-export function scaledFromTheta(theta) {
-  if (!Number.isFinite(theta)) return SCALE.min;
-  const raw = SCALE.center + theta * (300 / SCALE.thetaRange);
+export function scaledFromTheta(sectionId, theta) {
+  const anchors = SCALE.thetaAnchors[sectionId];
+  if (!anchors) throw new Error(`unknown section ${sectionId}`);
+  if (!Number.isFinite(theta)) return theta > 0 ? SCALE.max : SCALE.min;
+  const span = anchors.max - anchors.min;
+  const raw = SCALE.min + (SCALE.max - SCALE.min) * ((theta - anchors.min) / span);
   const clamped = Math.min(SCALE.max, Math.max(SCALE.min, raw));
   return SCALE.increment * Math.round(clamped / SCALE.increment);
 }
 
-export function ceilingWithinBand(ceiling) {
-  return ceiling >= EASY_PATH_CEILING_BAND.min && ceiling <= EASY_PATH_CEILING_BAND.max;
+// The easier-path ceiling is a configured policy constant, not a derived value.
+// See blueprint §4.3: EAP saturates when nothing is missed, so a perfect
+// easier-path run estimates near theta 2.6 whatever the item difficulties, and
+// no monotone map reproduces College Board's 600-630 administrative cap.
+export function easyPathCeiling(sectionId) {
+  const value = EASY_PATH_CEILING[sectionId];
+  if (!Number.isFinite(value)) throw new Error(`unknown section ${sectionId}`);
+  return value;
+}
+
+export function ceilingWithinBand(sectionId) {
+  const value = easyPathCeiling(sectionId);
+  return value >= EASY_PATH_CEILING_BAND.min && value <= EASY_PATH_CEILING_BAND.max;
 }
 
 function responses(bank, answers) {
@@ -1917,12 +2018,12 @@ function perfectResponses(banks) {
     .map((question) => ({ item: question, correct: true }));
 }
 
-export function easyPathCeiling(sectionId, m1Bank, m2EasyBank) {
-  return scaledFromTheta(estimateTheta(perfectResponses([m1Bank, m2EasyBank])).theta);
+export function easyPathMaximum(sectionId, m1Bank, m2EasyBank) {
+  return scaledFromTheta(sectionId, estimateTheta(perfectResponses([m1Bank, m2EasyBank])).theta);
 }
 
 export function hardPathMaximum(sectionId, m1Bank, m2HardBank) {
-  return scaledFromTheta(estimateTheta(perfectResponses([m1Bank, m2HardBank])).theta);
+  return scaledFromTheta(sectionId, estimateTheta(perfectResponses([m1Bank, m2HardBank])).theta);
 }
 
 export function sectionScore(sectionId, m1Bank, m1Answers, tier, m2Bank, m2Answers) {
@@ -1931,8 +2032,8 @@ export function sectionScore(sectionId, m1Bank, m1Answers, tier, m2Bank, m2Answe
 
   const combined = [...responses(m1Bank, m1Answers), ...responses(m2Bank, m2Answers)];
   const { theta, sd } = estimateTheta(combined);
-  const rawScaled = scaledFromTheta(theta);
-  const ceiling = tier === "easy" ? easyPathCeiling(sectionId, m1Bank, m2Bank) : null;
+  const rawScaled = scaledFromTheta(sectionId, theta);
+  const ceiling = tier === "easy" ? easyPathCeiling(sectionId) : null;
 
   const capped = ceiling !== null && rawScaled > ceiling;
   const scaled = capped ? ceiling : rawScaled;
@@ -3263,7 +3364,7 @@ Rules to implement, in this order inside `validateQuestion`:
 6. `scored === false` if and only if `pretestSlots.includes(slot)`.
 7. `difficulty` is the band the map assigns to that slot; pretest slots must be `medium`.
 8. `irt.a` within `IRT_LIMITS.a`; `irt.b` within the band range for `difficulty` (easy and hard closed at both ends, medium open at `min` and closed at `max`, hard open at `min`); `irt.c === IRT_LIMITS.c[type]`.
-9. `validateBlocks(blocks)` returns no errors; `blocks.length >= 1`.
+9. `validateBlocks(blocks)` returns no errors; `blocks.length >= 1`. Additionally, every `notes` block must hold **4 to 6 bullets** — the Rhetorical Synthesis construct is defined by a short note set, and `src/blocks.js` deliberately does not enforce this because `notes` is a general schema type. The cardinality rule is a blueprint rule, so it lives here. Enforce it on every `notes` block in `blocks` and in `teaching.rigorous`.
 10. `mcq`: `choices` has exactly 4 entries whose ids are `["A","B","C","D"]` in that order; each choice's `blocks` passes `validateBlocks`; no two choices render identical text. `spr`: the `choices` key must be absent, not empty.
 11. `answer` shape matches `type`; `choiceId` ∈ `A`–`D`; `canonical` non-empty; for `spr`, `numerator`/`denominator` are BigInts, `denominator > 0`, and `canonical === canonicalSpr(numerator, denominator)`.
 12. Section `textWordCount` applies: for R&W, `countWords(blocks)` ∈ [25, 150]. Math is exempt.
@@ -3893,11 +3994,11 @@ If it fails, fix the item — never relax a validator rule to make a bank pass. 
 - [ ] **Step 3: Recalibrate the θ cuts against the real bank**
 
 Run: `node tools/calibrate.mjs --real`
-Expected: JSON with `bank: "real"` for both sections, a finite `thetaCut` for each, and both `easyPathCeiling` values printed with `OK` against the 600–630 band.
+Expected: JSON with `bank: "real"` for both sections, a finite `thetaCut` for each, and a `thetaAnchors` object per section whose span prints `OK` (above 4).
 
-If a ceiling prints `OUTSIDE 600-630`, the bank's `a`/`b` parameters are misparameterized. Adjust the discrimination and difficulty of the *easier* Module 2 bank — its items are what set the cap — and re-run. Do not widen the band in `src/config.js`.
+If a span prints `TOO NARROW`, the bank lacks difficulty range: its hardest items are not hard enough or its easiest are not easy enough. Widen the `b` spread within the band limits the blueprint already sets — do not widen the bands.
 
-If a printed `thetaCut` differs from the value currently in `src/config.js`, update `ROUTING.thetaCut` to the real-bank value and record both numbers in the commit message.
+If a printed `thetaCut` or `thetaAnchors` value differs from what is currently in `src/config.js`, update `ROUTING.thetaCut` and `SCALE.thetaAnchors` to the real-bank values and record both old and new numbers in the commit message. Re-run `node --test tests/` afterwards: Task 5's config tests assert the anchors are finite and ordered, and Task 7's scoring tests assert 200 and 800 are exactly attainable at the anchors, so a bad value fails loudly.
 
 - [ ] **Step 4: Add the real-bank conformance test**
 
@@ -4563,7 +4664,7 @@ show({ state, banks }) {
 For each section, call `sectionScore(sectionId, bankFor(sectionId, "m1"), state.modules[`${sectionId}-m1`].answers, state.routes[sectionId], bankFor(sectionId, state.routes[sectionId] === "hard" ? "hard" : "easy"), state.modules[`${sectionId}-m2`].answers)` and render:
 
 - The scaled score, large, with `SCORE_DISCLAIMER` in `#results-disclaimer` **and** repeated immediately beside each section score. Three renderings of the disclaimer on this screen is correct; a score without one is a bug.
-- `#score-confidence` showing the posterior SD as a band, e.g. `540 ± 30 (95% band 480–600)`. Derive the band as `scaledFromTheta(theta ± 1.96 · sd)`.
+- `#score-confidence` showing the posterior SD as a band, e.g. `540 ± 30 (95% band 480–600)`. Derive the band as `scaledFromTheta(sectionId, theta − 1.96 · sd)` and `scaledFromTheta(sectionId, theta + 1.96 · sd)`.
 - If `capped`, an explicit line: `Capped at <ceiling> by your Module 2 route. Without the cap this performance scores <rawScaled>. The route cost you <costOfRoute> points.`
 - If not capped, `You took the harder Module 2, which unlocks the full 800 scale.`
 - `#results-total` = `totalScore(rw, math)`.
