@@ -5009,6 +5009,7 @@ git commit -m "docs: record end-to-end verification results"
 **Files:**
 - Modify: `README.md`
 - Create: `docs/teacher-notes.md`
+- Create: `vercel.json`
 
 **Interfaces:**
 - Consumes: the verified app
@@ -5106,4 +5107,29 @@ No blueprint section is left without a task.
 **Which approach?**
 
 Ordering constraint regardless of choice: Tasks 1–11 are strictly sequential (each consumes the previous task's exports). Tasks 12–17 may run in parallel once 10 and 11 are complete. Task 18 gates on all six. Tasks 19–27 depend on 18 only for verification, not for authoring, so the DOM work may start after Task 11 if the executor uses stub banks — but Task 24 Step 7 and everything after require the real banks.
+
+---
+
+## Deployment target: Vercel (static, added 2026-11-30 at the user's request)
+
+The user wants this live on Vercel. These are binding requirements for Tasks 19, 20 and 30; nothing here changes the zero-dependency or four-CDN rules.
+
+**Nothing can render until Task 20 creates `index.html`.** As of `fa06872` the repo root holds only `README.md`, `package.json`, `.gitignore`, `.gitattributes`, `docs/`, `src/`, `tests/`, `tools/` — no HTML shell, no stylesheet, and `data/` does not exist. A deploy at this commit serves a 404 at `/`. Do not deploy before Task 20 lands, and do not deploy before Task 18 supplies the banks, or the app boots into an empty exam.
+
+**Settings (Task 30 writes `vercel.json`; the dashboard preset must match):**
+- Framework preset **Other**. There is no build step and there must not be one.
+- Build command: **none / override to empty.** `package.json` has no `build` script, and Vercel must not be allowed to infer one.
+- Output directory: **the repo root** (`.`), not `dist` or `public`. `index.html` sits at the root next to `src/` and `data/`.
+- Install command: **none.** There are zero dependencies, so an `npm install` step is pure risk — it can only fail or drift.
+- Node version is irrelevant to the deploy (no server code runs), but `tools/*.mjs` and `tests/*.mjs` require Node ≥ 24 locally for `node --test`.
+
+**`vercel.json` must also exclude non-shippable paths** so they are not served publicly: `tests/`, `tools/`, `docs/`, `.superpowers/`, `.gitattributes`. They contain no secrets — the repo is already public on GitHub — but `tests/fixtures/broken-bank.mjs` is a deliberately malformed item bank and serving it invites confusion about what the real bank looks like. Use the `vercel.json` top-level ignore array rather than a `.vercelignore` file, so the exclusion travels with the deploy config.
+
+**Two consequences the user must be told, in the README (Task 30) and not buried:**
+1. **ES modules require HTTP.** Opening `index.html` from the filesystem (`file://`) fails on the module import with a CORS error. This is why `npm run serve` exists locally and why Vercel is a good fit — but it also means the app cannot be handed out as a single downloadable file the way the parent `SAT SUNDAY` project can.
+2. **`localStorage` is per-origin, and Vercel gives each deploy a distinct origin.** Attempt state saved on `*.vercel.app` does not appear on a custom domain, and state saved on one preview URL (`*-git-branch-*.vercel.app`) does not appear on the production URL. A teacher who bookmarks a preview link and later shares the production link will see an empty app and may read that as lost student work. Pin one URL — production, or a fixed alias — and put that warning in the README next to the resume behavior. There is no sync and no export by design.
+
+**CDN reachability:** the three pinned CDNs (KaTeX `0.16.11` on `cdn.jsdelivr.net`, the Desmos API, Google Fonts) must load from the deployed origin. Verify in the Task 29 Playwright pass against a real HTTP origin, not `file://`, and confirm KaTeX renders and the Desmos drawer opens — a blocked CDN shows up as unrendered `\frac{}{}` source in the prompt, which is a content-integrity failure, not a cosmetic one. Google Fonts failing is acceptable (local fallbacks are required by the global constraints); KaTeX or Desmos failing is not.
+
+**Print pagination** must be re-checked on the deployed origin in Task 29, not only locally — the parent project's answer key was verified under print emulation only, and emulation cannot prove real Chrome pagination.
 
