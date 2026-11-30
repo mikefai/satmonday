@@ -4123,7 +4123,7 @@ git commit -m "feat: index all six banks and validate 147 items against the blue
   - `class MathRenderer` — `constructor({ onWarning })`, `renderRoot(root: HTMLElement) -> void`, `lastFailure -> Error | null`
   - `renderBlocks(blocks: Block[], container: HTMLElement, renderer: MathRenderer) -> void`
   - `renderFigure(diagram, container: HTMLElement) -> HTMLElement | null` — returns the `<figure>`, or `null` when `diagram` is `null`
-  - `renderQuestionShell(question, stage: HTMLElement, renderer: MathRenderer) -> void` — header (number, domain, skill, status) plus stem; **no answer area**
+  - `renderQuestionShell(question, stage: HTMLElement, renderer: MathRenderer, state: { total: number, flagged: boolean, answered: boolean }) -> void` — header (number, domain, skill, status) plus stem; **no answer area**. The 4th argument is **required and throws a `TypeError` when absent**: module size and flag/answer status are attempt state, which `studentProjection` deliberately does not carry, so the caller must supply them. Every call site passes `{ total: <scored+pretest count for this module>, flagged: <bool>, answered: <bool> }`.
   - `emphasizePivotWords(container: HTMLElement) -> void` — wraps a leading `not` / `except` / `least` in `<strong class="pivot-word">`
 
 `studentProjection` must be used by every render path, the navigator, the print builder, and the results review. Nothing else reads a raw bank record for display.
@@ -4592,7 +4592,11 @@ On entering or navigating within a module phase:
 const bank = this.store.activeBank();
 const index = this.store.getState().modules[key].currentIndex;
 const question = bank[index];
-renderQuestionShell(studentProjection(question), byId("question-stage"), this.renderer);
+renderQuestionShell(studentProjection(question), byId("question-stage"), this.renderer, {
+  total: bank.length,
+  flagged: Boolean(moduleState.flags[question.id]),
+  answered: (moduleState.answers[question.id] ?? "") !== "",
+});
 renderAnswerArea(question, byId("answer-area"), {
   response: moduleState.answers[question.id] ?? "",
   eliminated: moduleState.eliminated[question.id] ?? [],
