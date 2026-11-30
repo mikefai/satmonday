@@ -777,7 +777,7 @@ test("probability is monotone increasing in theta", () => {
 test("probability is bounded by c below and 1 above", () => {
   assert.ok(probability(-30, medium) > 0.25 - 1e-9);
   assert.ok(probability(-30, medium) < 0.2501);
-  assert.ok(probability(30, medium) < 1 + 1e-9);
+  assert.ok(probability(30, medium) > 0.999 && probability(30, medium) < 1 + 1e-9);
 });
 
 test("an SPR item has c = 0 so chance performance is zero", () => {
@@ -817,10 +817,10 @@ test("estimateTheta returns a low theta for an all-wrong vector without divergin
   const responses = [easy, medium, hard].map((i) => ({ item: i, correct: false }));
   const { theta, sd } = estimateTheta(responses);
   assert.ok(Number.isFinite(theta));
-  // About -1.06. Less extreme than the all-correct case is +0.63, in magnitude
-  // terms, because c = 0.25 makes an all-wrong vector more diagnostic than an
-  // all-correct one: guessing all three right is unlikely, so missing all three
-  // is stronger evidence of low ability than getting all three is of high.
+  // About -1.06: further from the prior mean than the all-correct +0.63, because
+  // c = 0.25 makes an all-wrong vector more diagnostic than an all-correct one.
+  // Guessing all three right is unlikely, so missing all three is stronger
+  // evidence of low ability than getting all three is of high.
   assert.ok(theta < -0.5, `expected theta < -0.5, got ${theta}`);
   assert.ok(theta > -4.0);
   assert.ok(sd > 0);
@@ -877,8 +877,10 @@ Expected: FAIL with `Cannot find module ... src/irt.js`.
 
 ```javascript
 // Three-parameter logistic IRT with expected-a-posteriori ability estimation.
-// Every export here filters unscored (pretest) items internally, so callers
-// cannot accidentally let a pretest response influence an ability estimate.
+// estimateTheta, responseLogLikelihood and testInformation each filter unscored
+// (pretest) items internally, so a caller cannot let a pretest response
+// influence an ability estimate. probability and information take one item and
+// deliberately do not filter: the caller decides what to measure.
 
 const NODE_COUNT = 81;
 const NODE_MIN = -4;
@@ -895,12 +897,14 @@ function priorDensity(theta) {
 }
 
 function params(item) {
-  const irt = (item && item.irt) || {};
-  return {
-    a: Number.isFinite(irt.a) ? irt.a : 1,
-    b: Number.isFinite(irt.b) ? irt.b : 0,
-    c: Number.isFinite(irt.c) ? irt.c : 0,
-  };
+  const irt = item && item.irt;
+  if (!irt || ![irt.a, irt.b, irt.c].every(Number.isFinite)) {
+    // Blueprint 4.1: no item inherits a default silently. A missing c would be
+    // read as 0 rather than 0.25, scoring an MCQ like a grid-in and shifting
+    // theta, routing, and the scaled score with no error anywhere.
+    throw new Error(`item ${(item && item.id) || "?"} has no usable irt parameters`);
+  }
+  return { a: irt.a, b: irt.b, c: irt.c };
 }
 
 export function probability(theta, item) {
@@ -908,6 +912,7 @@ export function probability(theta, item) {
   const exponent = -a * (theta - b);
   // Guard overflow for extreme theta: exp of a large positive number is Infinity,
   // and 1/(1+Infinity) is 0, which is the correct limit — but NaN arises if a is 0.
+  if (Number.isNaN(exponent)) return NaN;
   if (!Number.isFinite(exponent)) return exponent > 0 ? c : 1;
   return c + (1 - c) / (1 + Math.exp(exponent));
 }
@@ -1045,7 +1050,7 @@ test("timed minutes total 134 and the break is separate", () => {
   const timed = SECTIONS.reduce((sum, s) => sum + 2 * s.moduleSeconds, 0);
   assert.equal(timed / 60, 134);
   assert.equal(totalTimedSeconds(), timed);
-  assert.ok(!String(timed).includes(BREAK_SECONDS));
+  assert.equal(timed, 8040);
   assert.equal(timed + BREAK_SECONDS, 8640);
 });
 
@@ -1186,6 +1191,8 @@ test("moduleKey and slotsFor resolve correctly", () => {
   assert.equal(slotsFor("rw").length, 27);
   assert.equal(slotsFor("math").length, 22);
   assert.throws(() => sectionConfig("science"));
+  assert.throws(() => slotsFor("science"), "slotsFor must not silently return the Math table");
+  assert.throws(() => moduleKey("science", "m1"));
 });
 
 test("routing exposes cuts and the equivalent published raw thresholds", () => {
@@ -1341,12 +1348,14 @@ export function sectionConfig(sectionId) {
 }
 
 export function moduleKey(sectionId, tier) {
+  sectionConfig(sectionId);
   if (tier === "m1") return `${sectionId}-m1`;
   if (tier === "easy" || tier === "hard") return `${sectionId}-m2`;
   throw new Error(`unknown module tier ${tier}`);
 }
 
 export function slotsFor(sectionId) {
+  sectionConfig(sectionId);
   return sectionId === "rw" ? RW_SLOTS : MATH_SLOTS;
 }
 
@@ -1394,7 +1403,7 @@ git commit -m "feat: encode the 2026 SAT blueprint as validated configuration"
 import test from "node:test";
 import assert from "node:assert/strict";
 import { routeDetail, routeModule2, crossesRawThreshold } from "../src/routing.js";
-import { ROUTING, sectionConfig } from "../src/config.js";
+import { ROUTING, SCALE, sectionConfig } from "../src/config.js";
 
 function syntheticModule(sectionId, { difficulty, count }) {
   const band = difficulty === "easy" ? -1.6 : difficulty === "hard" ? 1.6 : 0;
@@ -1730,6 +1739,18 @@ test("the calibrated cuts sit inside the plausible range", () => {
     const cut = ROUTING.thetaCut[sectionId];
     assert.ok(cut > -1.0 && cut < 1.5, `${sectionId} cut ${cut} looks uncalibrated`);
     assert.notEqual(cut, 0, `${sectionId} cut is still the placeholder`);
+  }
+});
+
+test("the scale anchors are calibrated, not the Task 5 placeholders", () => {
+  // Task 5 ships anchors as { min: -2, max: 3 } and cuts as { rw: 0, math: 0 }.
+  // Nothing else in the suite would notice if Task 6 forgot to replace them,
+  // because the scoring tests derive their expectations from the anchors.
+  assert.notDeepEqual(SCALE.thetaAnchors.rw, { min: -2, max: 3 });
+  assert.notDeepEqual(SCALE.thetaAnchors.math, { min: -2, max: 3 });
+  for (const sectionId of ["rw", "math"]) {
+    const { min, max } = SCALE.thetaAnchors[sectionId];
+    assert.ok(max - min > 4, `${sectionId} anchor span ${max - min} is too narrow to span 200-800`);
   }
 });
 
