@@ -2573,6 +2573,8 @@ git commit -m "feat: add resumable multi-module attempt store with routing state
 
 The timer counts down from a **deadline**, not by decrementing a counter, so a backgrounded tab or a suspended laptop does not grant free time.
 
+**Normative rule (added after the Tasks 8-9 review, binding on Tasks 9, 8, 24 and 29):** a persisted deadline that is *already in the past* when restored must yield **zero remaining time and immediate expiry** — it must never fall back to the stored counter. The counter is a convenience for the paused case only; the deadline is authoritative whenever one exists. This applies in three places, all of which must agree: `Timer.resume`, `AttemptStore#sanitizeModule` for each module's `remaining`, and `AttemptStore.load` for `breakRemaining` against `breakDeadline`. A restore path that recomputes from the deadline only when the deadline is in the *future* silently re-grants the full stored counter after an absence, which is the exact exploit the deadline design exists to prevent. The store must still persist the past deadline (not null it) so the UI can auto-submit on load.
+
 - [ ] **Step 1: Write the failing tests**
 
 ```javascript
@@ -2796,6 +2798,12 @@ export class Timer {
     const now = this.#now();
     if (Number.isFinite(deadline) && deadline > now && deadline - now <= maxMs) {
       this.#frozenRemaining = null;
+      this.#deadline = deadline;
+    } else if (Number.isFinite(deadline) && deadline <= now) {
+      // A past deadline must expire, not resurrect. Falling through to the
+      // `remaining` branch here mints a fresh future deadline and hands back
+      // time the student already spent.
+      this.#frozenRemaining = 0;
       this.#deadline = deadline;
     } else if (Number.isFinite(remaining)) {
       this.#frozenRemaining = Math.max(0, Math.min(this.#durationSeconds, remaining));
@@ -4613,7 +4621,7 @@ On `rw-routing` and `math-routing`, populate `#routing-tier` with `harder` or `e
 
 - [ ] **Step 4: Implement the break**
 
-On the `break` phase, arm a `Timer` with `durationSeconds: BREAK_SECONDS` resumed from `state.breakRemaining` / `state.breakDeadline`, writing to `#break-clock` and persisting through the store. `#break-skip` and timer expiry both call `endBreak()`, which advances to `math-m1`. The break must not consume any module time — assert that in the verification step.
+On the `break` phase, arm a `Timer` with `durationSeconds: BREAK_SECONDS` resumed from `state.breakRemaining` / `state.breakDeadline`, writing to `#break-clock` and persisting through the store. **The resume must honour the past-deadline rule from Task 9: if `breakDeadline` is already behind the clock, the break is over and `endBreak()` runs on load — it does not restart the 10 minutes and does not fall back to `breakRemaining`.** `#break-skip` and timer expiry both call `endBreak()`, which advances to `math-m1`. The break must not consume any module time — assert that in the verification step.
 
 - [ ] **Step 5: Implement submission**
 
