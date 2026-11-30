@@ -364,7 +364,7 @@ test("validateBlock rejects unknown kinds and empty values", () => {
 test("validateBlock rejects malformed tables", () => {
   const ragged = table({ head: ["a", "b"], rows: [["only-one"]] });
   const errors = validateBlock(ragged);
-  assert.ok(errors.some((e) => e.includes("row length")));
+  assert.ok(errors.some((e) => e.includes("does not match head length")));
   const empty = table({ head: [], rows: [] });
   assert.ok(validateBlock(empty).length > 0);
 });
@@ -414,7 +414,9 @@ export function deepFreeze(value) {
   return value;
 }
 
-const WORD_RE = /[A-Za-z0-9\u00C0-\u024F'’\-]+/g;
+// A decimal counts as one word: "12.4" is a single token, not two. Without the
+// numeric alternative below, table cells inflate the R&W 25-150 word count.
+const WORD_RE = /[A-Za-z\u00C0-\u024F]+(?:['’\-][A-Za-z\u00C0-\u024F]+)*|\d+(?:\.\d+)?/g;
 
 function countStringWords(value) {
   return (String(value).match(WORD_RE) || []).length;
@@ -546,7 +548,7 @@ const sprFrac = { type: "spr", answer: { kind: "spr", numerator: 5n, denominator
 const sprInt = { type: "spr", answer: { kind: "spr", numerator: 2n, denominator: 1n, canonical: "2" } };
 
 test("normalize converts the Unicode minus and trims", () => {
-  assert.equal(normalize("  \u22127 / 2  "), "-7/2");
+  assert.equal(normalize("  \u22127 / 2  "), "-7 / 2");
   assert.equal(normalize("a   b"), "a b");
 });
 
