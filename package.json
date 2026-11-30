@@ -1,0 +1,12 @@
+{
+  "name": "sat-monday",
+  "private": true,
+  "type": "module",
+  "description": "Full-length adaptive simulator of the 2026 Digital SAT. Local-first, zero dependencies.",
+  "scripts": {
+    "test": "node --test tests/",
+    "validate": "node tools/validate.mjs",
+    "calibrate": "node tools/calibrate.mjs",
+    "serve": "python -m http.server 8000 --bind 127.0.0.1"
+  }
+}
