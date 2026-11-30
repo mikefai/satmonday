@@ -4028,6 +4028,7 @@ Append to `tests/bank.test.mjs`:
 
 ```javascript
 import { BANKS, ALL_ITEMS, bankFor, moduleBankByKey } from "../data/index.js";
+import { ROUTING, SCALE } from "../src/config.js";
 
 test("the real bank holds 147 items across six modules", () => {
   assert.equal(ALL_ITEMS.length, 147);
@@ -4059,6 +4060,19 @@ test("moduleBankByKey resolves Module 2 only after routing", () => {
   assert.equal(moduleBankByKey(BANKS, "rw-m2", { rw: "easy" }), BANKS["rw-m2-easy"]);
   assert.equal(moduleBankByKey(BANKS, "math-m2", { math: "hard" }), BANKS["math-m2-hard"]);
   assert.throws(() => moduleBankByKey(BANKS, "rw-m2", { rw: null }));
+});
+
+test("the calibrated routing cut and scale anchors match the real bank exactly", () => {
+  // Blueprint §3 requires the calibration output to be frozen into a test so a
+  // future bank edit that shifts the cut fails loudly. A plausibility range is
+  // not enough: a cut that drifts from -0.3 to -0.1 stays inside any sane range
+  // while silently re-routing real students. These literals must be regenerated
+  // with `node tools/calibrate.mjs --real` in the same commit that changes a bank.
+  assert.deepEqual(ROUTING.thetaCut, { rw: <paste rw thetaCut>, math: <paste math thetaCut> });
+  assert.deepEqual(SCALE.thetaAnchors, {
+    rw: { min: <paste>, max: <paste> },
+    math: { min: <paste>, max: <paste> },
+  });
 });
 
 test("every easy scored item discriminates at least as well as every hard scored item, on average", () => {
