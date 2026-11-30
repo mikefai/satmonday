@@ -168,12 +168,14 @@ export function sectionConfig(sectionId) {
 }
 
 export function moduleKey(sectionId, tier) {
+  sectionConfig(sectionId);
   if (tier === "m1") return `${sectionId}-m1`;
   if (tier === "easy" || tier === "hard") return `${sectionId}-m2`;
   throw new Error(`unknown module tier ${tier}`);
 }
 
 export function slotsFor(sectionId) {
+  sectionConfig(sectionId);
   return sectionId === "rw" ? RW_SLOTS : MATH_SLOTS;
 }
 

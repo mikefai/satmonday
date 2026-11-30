@@ -28,7 +28,7 @@ test("probability is monotone increasing in theta", () => {
 test("probability is bounded by c below and 1 above", () => {
   assert.ok(probability(-30, medium) > 0.25 - 1e-9);
   assert.ok(probability(-30, medium) < 0.2501);
-  assert.ok(probability(30, medium) < 1 + 1e-9);
+  assert.ok(probability(30, medium) > 0.999 && probability(30, medium) < 1 + 1e-9);
 });
 
 test("an SPR item has c = 0 so chance performance is zero", () => {
@@ -68,10 +68,10 @@ test("estimateTheta returns a low theta for an all-wrong vector without divergin
   const responses = [easy, medium, hard].map((i) => ({ item: i, correct: false }));
   const { theta, sd } = estimateTheta(responses);
   assert.ok(Number.isFinite(theta));
-  // About -1.06. Less extreme than the all-correct case is +0.63, in magnitude
-  // terms, because c = 0.25 makes an all-wrong vector more diagnostic than an
-  // all-correct one: guessing all three right is unlikely, so missing all three
-  // is stronger evidence of low ability than getting all three is of high.
+  // About -1.06: further from the prior mean than the all-correct +0.63, because
+  // c = 0.25 makes an all-wrong vector more diagnostic than an all-correct one.
+  // Guessing all three right is unlikely, so missing all three is stronger
+  // evidence of low ability than getting all three is of high.
   assert.ok(theta < -0.5, `expected theta < -0.5, got ${theta}`);
   assert.ok(theta > -4.0);
   assert.ok(sd > 0);

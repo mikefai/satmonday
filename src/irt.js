@@ -1,6 +1,8 @@
 // Three-parameter logistic IRT with expected-a-posteriori ability estimation.
-// Every export here filters unscored (pretest) items internally, so callers
-// cannot accidentally let a pretest response influence an ability estimate.
+// estimateTheta, responseLogLikelihood and testInformation each filter unscored
+// (pretest) items internally, so a caller cannot let a pretest response
+// influence an ability estimate. probability and information take one item and
+// deliberately do not filter: the caller decides what to measure.
 
 const NODE_COUNT = 81;
 const NODE_MIN = -4;
@@ -17,12 +19,14 @@ function priorDensity(theta) {
 }
 
 function params(item) {
-  const irt = (item && item.irt) || {};
-  return {
-    a: Number.isFinite(irt.a) ? irt.a : 1,
-    b: Number.isFinite(irt.b) ? irt.b : 0,
-    c: Number.isFinite(irt.c) ? irt.c : 0,
-  };
+  const irt = item && item.irt;
+  if (!irt || ![irt.a, irt.b, irt.c].every(Number.isFinite)) {
+    // Blueprint 4.1: no item inherits a default silently. A missing c would be
+    // read as 0 rather than 0.25, scoring an MCQ like a grid-in and shifting
+    // theta, routing, and the scaled score with no error anywhere.
+    throw new Error(`item ${(item && item.id) || "?"} has no usable irt parameters`);
+  }
+  return { a: irt.a, b: irt.b, c: irt.c };
 }
 
 export function probability(theta, item) {
@@ -30,6 +34,7 @@ export function probability(theta, item) {
   const exponent = -a * (theta - b);
   // Guard overflow for extreme theta: exp of a large positive number is Infinity,
   // and 1/(1+Infinity) is 0, which is the correct limit — but NaN arises if a is 0.
+  if (Number.isNaN(exponent)) return NaN;
   if (!Number.isFinite(exponent)) return exponent > 0 ? c : 1;
   return c + (1 - c) / (1 + Math.exp(exponent));
 }

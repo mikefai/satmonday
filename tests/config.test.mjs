@@ -19,7 +19,7 @@ test("timed minutes total 134 and the break is separate", () => {
   const timed = SECTIONS.reduce((sum, s) => sum + 2 * s.moduleSeconds, 0);
   assert.equal(timed / 60, 134);
   assert.equal(totalTimedSeconds(), timed);
-  assert.ok(!String(timed).includes(BREAK_SECONDS));
+  assert.equal(timed, 8040);
   assert.equal(timed + BREAK_SECONDS, 8640);
 });
 
@@ -160,6 +160,8 @@ test("moduleKey and slotsFor resolve correctly", () => {
   assert.equal(slotsFor("rw").length, 27);
   assert.equal(slotsFor("math").length, 22);
   assert.throws(() => sectionConfig("science"));
+  assert.throws(() => slotsFor("science"), "slotsFor must not silently return the Math table");
+  assert.throws(() => moduleKey("science", "m1"));
 });
 
 test("routing exposes cuts and the equivalent published raw thresholds", () => {
