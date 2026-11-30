@@ -139,9 +139,12 @@ export const BAND_MAPS = deepFreeze({
   },
 });
 
+// thetaCut and thetaAnchors are produced by `node tools/calibrate.mjs` against a
+// synthetic bank shaped like the real one, and re-verified against the real bank
+// in Task 18. Neither is College Board policy; no published routing rule or
+// public equating table exists.
 export const ROUTING = deepFreeze({
-  // Replaced by Task 6 with the calibrated values printed by tools/calibrate.mjs.
-  thetaCut: { rw: 0, math: 0 },
+  thetaCut: { rw: -0.3, math: 0.05 },
   equivalentRawThreshold: { rw: { correct: 16, scored: 25 }, math: { correct: 13, scored: 20 } },
 });
 
@@ -149,11 +152,18 @@ export const SCALE = deepFreeze({
   min: 200,
   max: 800,
   increment: 10,
-  // Anchors are produced by `node tools/calibrate.mjs --real`: thetaMax is the EAP
-  // estimate for every scored item correct on the harder path, thetaMin for every
-  // scored item wrong on the easier path. Anchoring makes 800 exactly attainable;
-  // a fixed linear map does not, because EAP shrinkage caps a perfect run near 3.05.
-  thetaAnchors: { rw: { min: -2, max: 3 }, math: { min: -2, max: 3 } },
+  // thetaCut and thetaAnchors are produced by `node tools/calibrate.mjs` against a
+  // synthetic bank shaped like the real one, and re-verified against the real bank
+  // in Task 18. Neither is College Board policy; no published routing rule or
+  // public equating table exists.
+  // thetaMax is the EAP estimate for every scored item correct on the harder path,
+  // thetaMin for every scored item wrong on the easier path. Anchoring makes 800
+  // exactly attainable; a fixed linear map does not, because EAP shrinkage caps a
+  // perfect run near 3.05.
+  thetaAnchors: {
+    rw: { min: -3.234, max: 3.0717 },
+    math: { min: -3.1757, max: 3.04 },
+  },
 });
 
 // Configured, not derived — see blueprint §4.3. College Board's 600-630 cap is an
