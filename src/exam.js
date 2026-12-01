@@ -443,6 +443,20 @@ export class ExamController {
       else if (phase === "break") timer.textContent = formatClock(state.breakRemaining);
       else timer.textContent = "--:--";
     }
+
+    const rail = byId("progress-rail");
+    const fill = byId("progress-rail-fill");
+    if (rail && fill) {
+      let percent = 0;
+      if (MODULE_KEYS.includes(phase)) {
+        const total = sectionConfig(sectionId).itemsPerModule;
+        percent = Math.round(((state.modules[phase].currentIndex + 1) / total) * 100);
+      } else if (phase === "results") {
+        percent = 100;
+      }
+      fill.style.width = `${percent}%`;
+      rail.setAttribute("aria-valuenow", String(percent));
+    }
   }
 
   // --- timers ------------------------------------------------------------

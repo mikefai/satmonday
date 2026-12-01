@@ -33,8 +33,9 @@
 
   /* Local faces are listed with every webfont so a blocked Google Fonts
      request degrades to a metric-similar local stack, not a browser default. */
-  --font-sans: "Inter", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
-  --font-display: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font-sans: "IBM Plex Sans", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --font-display: "Newsreader", Georgia, "Times New Roman", serif;
+  --font-reading: "Source Serif 4", Georgia, "Times New Roman", serif;
   --font-mono: "IBM Plex Mono", ui-monospace, "Cascadia Mono", "Segoe UI Mono", Consolas, "Liberation Mono", monospace;
 }
 
@@ -1857,6 +1858,188 @@ body {
   .top-bar-tools .control-button {
     padding-inline: 7px;
     font-size: 0.78rem;
+  }
+}
+
+/* ---------- exam booklet refinement ---------- */
+
+:root {
+  --paper: #f4f1ea;
+  --paper-raised: #fffdf8;
+  --exam-ink: #17212b;
+  --exam-navy: #18344f;
+  --exam-line: #d9d3c7;
+  --exam-muted: #5c6672;
+}
+
+body {
+  background-color: var(--paper);
+  background-image: radial-gradient(rgb(24 52 79 / 0.07) 0.6px, transparent 0.6px);
+  background-size: 18px 18px;
+  color: var(--exam-ink);
+}
+
+.top-bar {
+  background: var(--paper-raised);
+  border-bottom-color: var(--exam-line);
+}
+
+.brand-chip {
+  background: var(--exam-navy);
+}
+
+.brand-name {
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  letter-spacing: 0;
+}
+
+.top-bar-label {
+  color: var(--exam-muted);
+  font-size: 0.76rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.top-bar-label output {
+  color: var(--exam-ink);
+}
+
+.top-bar-tools {
+  margin-left: auto;
+  justify-content: flex-end;
+}
+
+.progress-rail {
+  position: sticky;
+  top: 0;
+  z-index: 60;
+  height: 3px;
+  background: #e3ded3;
+}
+
+.progress-rail span {
+  display: block;
+  width: 0;
+  height: 100%;
+  background: var(--exam-navy);
+  transition: width 200ms ease;
+}
+
+.workspace {
+  padding-top: 32px;
+}
+
+.question-card {
+  border-color: var(--exam-line);
+  border-top: 3px solid var(--exam-navy);
+  border-radius: 8px;
+  background: var(--paper-raised);
+  box-shadow: 0 12px 30px rgb(23 33 43 / 0.06);
+}
+
+.question-header {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+}
+
+.question-context {
+  grid-column: 2;
+  grid-row: 1;
+}
+
+.status-badge {
+  grid-column: 3;
+  grid-row: 1;
+  justify-self: end;
+}
+
+.question-number {
+  color: var(--exam-navy);
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.question-domain {
+  color: var(--exam-muted);
+}
+
+.question-topics {
+  color: var(--exam-muted);
+}
+
+.status-badge {
+  border-color: var(--exam-line);
+  background: var(--paper);
+  color: var(--exam-muted);
+}
+
+.question-content {
+  color: var(--exam-ink);
+  font-family: var(--font-reading);
+  font-size: 1.075rem;
+  line-height: 1.72;
+}
+
+.choice-content {
+  color: var(--exam-ink);
+  font-family: var(--font-reading);
+  font-size: 1rem;
+}
+
+.choice-letter {
+  border-color: var(--exam-line);
+  border-radius: 7px;
+  background: var(--paper);
+  color: var(--exam-muted);
+  font-family: var(--font-mono);
+}
+
+.choice-row.is-selected {
+  border-color: var(--exam-navy);
+  box-shadow: inset 3px 0 0 var(--exam-navy);
+}
+
+.choice-row.is-selected .choice-letter {
+  border-color: var(--exam-navy);
+  background: var(--exam-navy);
+}
+
+.question-actions .control-button {
+  border-color: var(--exam-line);
+}
+
+.question-pagination {
+  display: inline-flex;
+  overflow: hidden;
+  border: 1px solid var(--exam-line);
+  border-radius: 8px;
+}
+
+.question-pagination .control-button {
+  border: 0;
+  border-radius: 0;
+}
+
+.question-pagination .control-button + .control-button {
+  border-left: 1px solid var(--exam-line);
+}
+
+.question-actions .submit-button {
+  border-color: var(--exam-navy);
+  background: var(--exam-navy);
+}
+
+@media (max-width: 720px) {
+  .top-bar-tools {
+    margin-left: 0;
+    justify-content: flex-start;
+  }
+
+  .question-card {
+    box-shadow: 0 8px 20px rgb(23 33 43 / 0.05);
   }
 }
 
