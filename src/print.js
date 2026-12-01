@@ -50,9 +50,10 @@ export class PrintBuilder {
     const sheet = element("section", `print-sheet print-sheet-${printMode}`);
 
     if (printMode === "key") {
-      for (const [index, moduleKey] of keys.entries()) {
+      // The key grid is a single landscape sheet. Module separators would
+      // force four pages, so headers flow continuously here.
+      for (const moduleKey of keys) {
         const bank = this.#resolveBank(moduleKey, routes);
-        if (index > 0) sheet.appendChild(element("div", "print-module-break"));
         sheet.appendChild(this.#moduleHeader(moduleKey, printMode, this.#notTaken(moduleKey, routes)));
         sheet.appendChild(this.#keyGrid(moduleKey, bank));
       }

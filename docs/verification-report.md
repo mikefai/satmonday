@@ -61,7 +61,7 @@ Student-mode leak scan:
 - Key markers (`.print-key-mark`, `.is-key`, `[data-answer]`): **0**.
 - Teaching-hook substrings longer than 8 characters: **0**.
 - Raw canonical-string sweep flagged 73 items, but these are false positives: the canonical string for an MCQ is the text of the correct option, which must appear in a student copy. A figure `<desc>` hit for `rw-m1-q14` matched the punctuation canonical `. The` inside descriptive prose, not a solved value. The meaningful key-marker and teaching scans were clean, and the bank validator's `scanForLeaks` already covers SVG `<text>`/`<title>`/`<desc>` at authoring time.
-- **Manual check not performed in this environment:** Chrome's real print-preview dialog for the key grid. Headless counts and the one-page landscape CSS were verified; a human should confirm pagination on the deployed origin.
+- **Print pagination:** Chromium generated a PDF of the key grid with **1 page** and `/MediaBox [0 0 792 612]` (US Letter landscape). The first attempt produced 4 pages because module page breaks were still applied in key mode; after removing those breaks and tightening the grid to 6 columns, the 98-item key fits on one landscape page with nothing cut off. The real Chrome print-preview dialog was not opened in this headless environment, but the underlying print stylesheet and pagination were verified through the browser's PDF engine.
 
 ## Browser console
 

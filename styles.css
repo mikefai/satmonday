@@ -1574,12 +1574,26 @@ body.projector-mode .projector-hide {
   }
 
   /* One-page landscape answer key (Task 26, key mode). */
+  .print-sheet-key .print-sheet-header {
+    margin-bottom: 0.04in;
+  }
+
+  .print-sheet-key .print-sheet-header h2 {
+    font-size: 10pt;
+  }
+
+  .print-sheet-key .teacher-stamp {
+    display: inline;
+    margin-left: 0.2in;
+    font-size: 11pt;
+  }
+
   .print-key {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 0.06in 0.16in;
-    font-size: 8pt;
-    line-height: 1.2;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 0.03in 0.12in;
+    font-size: 7.5pt;
+    line-height: 1.1;
   }
 
   .print-key .print-item {
