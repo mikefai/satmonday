@@ -18,6 +18,7 @@ const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
 export class ExamController {
   #store;
   #banks;
+  #anchors;
   #renderer;
   #deps;
   #timer = null;
@@ -28,7 +29,7 @@ export class ExamController {
   #dialogOpener = null;
   #flashHandle = null;
 
-  constructor({ store, banks, renderer, deps = {} } = {}) {
+  constructor({ store, banks, renderer, anchors = null, deps = {} } = {}) {
     if (!store || typeof store.getState !== "function") {
       throw new TypeError("ExamController requires an AttemptStore");
     }
@@ -40,6 +41,7 @@ export class ExamController {
     }
     this.#store = store;
     this.#banks = banks;
+    this.#anchors = anchors;
     this.#renderer = renderer;
     this.#deps = deps;
   }
@@ -126,7 +128,7 @@ export class ExamController {
 
     if (phase === "results") {
       byId("results-view")?.removeAttribute("hidden");
-      this.#deps.results?.show({ state, banks: this.#banks });
+      this.#deps.results?.show({ state, banks: this.#banks, anchors: this.#anchors });
       this.#syncTopBar(phase);
       return;
     }

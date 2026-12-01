@@ -1,4 +1,4 @@
-import { SCORE_DISCLAIMER, EASY_PATH_CEILING, EASY_PATH_CEILING_BAND, sectionConfig } from "./config.js";
+import { SCALE, SCORE_DISCLAIMER, EASY_PATH_CEILING, EASY_PATH_CEILING_BAND, sectionConfig } from "./config.js";
 import { sectionScore, totalScore, itemContributions, scaledFromTheta } from "./scoring.js";
 import { gradeQuestion } from "./grading.js";
 import {
@@ -24,6 +24,7 @@ export class ResultsView {
   #renderer;
   #announce;
   #banks = null;
+  #anchors = null;
 
   constructor({ root, renderer, announce } = {}) {
     if (!root || typeof root.querySelector !== "function") {
@@ -37,11 +38,12 @@ export class ResultsView {
     this.#announce = typeof announce === "function" ? announce : () => {};
   }
 
-  show({ state, banks } = {}) {
+  show({ state, banks, anchors } = {}) {
     if (state?.phase !== "results") {
       throw new Error("results are only available after the attempt is complete");
     }
     this.#banks = banks;
+    this.#anchors = anchors ?? SCALE.thetaAnchors;
     const results = {};
     for (const sectionId of ["rw", "math"]) {
       const m1Bank = bankFor(this.#banks, sectionId, "m1");
@@ -54,6 +56,7 @@ export class ResultsView {
         tier,
         m2Bank,
         state.modules[`${sectionId}-m2`].answers,
+        { anchors: this.#anchors },
       );
     }
 
@@ -112,8 +115,8 @@ export class ResultsView {
     const parts = [];
     for (const sectionId of ["rw", "math"]) {
       const { theta, sd } = results[sectionId];
-      const low = scaledFromTheta(sectionId, theta - 1.96 * sd);
-      const high = scaledFromTheta(sectionId, theta + 1.96 * sd);
+      const low = scaledFromTheta(sectionId, theta - 1.96 * sd, this.#anchors);
+      const high = scaledFromTheta(sectionId, theta + 1.96 * sd, this.#anchors);
       parts.push(`${SECTION_NAMES[sectionId]} ${results[sectionId].scaled} ± ${Math.round(sd)} (95% band ${low}–${high})`);
     }
     container.textContent = parts.join(" · ");

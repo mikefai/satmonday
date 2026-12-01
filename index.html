@@ -108,6 +108,17 @@
           <h2 id="welcome-heading">SAT Monday — 2026 Digital SAT Simulator</h2>
           <p class="interstitial-copy">Two Reading and Writing modules and two Math modules, adaptive like the real digital SAT: your Module 1 performance decides whether Module 2 is the harder or the easier route. Plan about 2 hours 14 minutes of timed sections plus a 10-minute break. Everything runs locally in this browser — no account, no network, no data leaves this device.</p>
           <p id="welcome-disclaimer" class="score-disclaimer" data-score-disclaimer role="note"></p>
+          <fieldset id="mock-picker" class="mock-picker">
+            <legend>Choose a mock exam</legend>
+            <label class="mock-option">
+              <input type="radio" name="mock-choice" value="mock-1" checked>
+              <span><strong>Mock Exam 1</strong> — Foundations</span>
+            </label>
+            <label class="mock-option">
+              <input type="radio" name="mock-choice" value="mock-2">
+              <span><strong>Mock Exam 2</strong> — Practice Test 11 difficulty</span>
+            </label>
+          </fieldset>
           <div class="welcome-actions">
             <button id="begin-button" class="submit-button" type="button">Begin exam</button>
             <button id="resume-attempt-button" class="control-button" type="button" hidden>Resume saved attempt</button>

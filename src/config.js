@@ -139,6 +139,62 @@ export const BAND_MAPS = deepFreeze({
   },
 });
 
+// A band map is authored for Mock 1's pretest positions, so slots 8/19 (R&W) and
+// 7/19 (Math) appear in no band. Another mock that places its pretests elsewhere
+// leaves those slots needing a band and steals medium slots back. Rather than
+// hand-authoring a second map, derive one: pull the new pretest slots out of
+// whatever band currently holds them, then assign the vacated Mock 1 slots to
+// the band that needs them, keeping the per-module difficulty counts intact.
+const DEFAULT_PRETEST = { rw: [8, 19], math: [7, 19] };
+
+export function bandMapFor(sectionId, pretestSlots) {
+  const map = BAND_MAPS[sectionId];
+  const target = pretestSlots ?? DEFAULT_PRETEST;
+  const defaults = DEFAULT_PRETEST;
+  // No change needed when the mock uses the authored pretest positions.
+  if (target.rw?.join() === defaults.rw.join() && target.math?.join() === defaults.math.join()) {
+    return map;
+  }
+  const spec = sectionConfig(sectionId);
+  const slots = slotsFor(sectionId).map((entry) => entry.slot);
+  const pretest = target[sectionId] ?? defaults[sectionId];
+
+  const derived = {};
+  for (const tier of Object.keys(map)) {
+    const counts = spec.difficultyCounts[tier];
+    // Start from the authored bands, then re-seat the pretest slots.
+    const bands = { easy: [...map[tier].easy], medium: [...map[tier].medium], hard: [...map[tier].hard] };
+    const freed = [];
+    for (const slot of pretest) {
+      for (const band of ["easy", "medium", "hard"]) {
+        const at = bands[band].indexOf(slot);
+        if (at !== -1) {
+          bands[band].splice(at, 1);
+          freed.push(band);
+        }
+      }
+    }
+    // Mock 1 pretest slots now need a band: fill from the bands that lost one.
+    for (const slot of defaults[sectionId]) {
+      const band = freed.shift();
+      if (band) bands[band].push(slot);
+    }
+    for (const band of ["easy", "medium", "hard"]) {
+      bands[band].sort((a, b) => a - b);
+      if (bands[band].length !== counts[band]) {
+        throw new Error(
+          `${sectionId} ${tier}: derived band ${band} has ${bands[band].length} slots, expected ${counts[band]}`,
+        );
+      }
+    }
+    if (bands.easy.length + bands.medium.length + bands.hard.length !== slots.length - pretest.length) {
+      throw new Error(`${sectionId} ${tier}: derived band map does not cover every scored slot`);
+    }
+    derived[tier] = bands;
+  }
+  return derived;
+}
+
 // thetaCut and thetaAnchors are produced by `node tools/calibrate.mjs --real`
 // against the shipped bank and frozen into tests/bank.test.mjs. Neither is
 // College Board policy; no published routing rule or public equating table

@@ -85,14 +85,16 @@ export class AttemptStore {
   #banks;
   #onWarn;
   #saveDelay;
+  #storageKey;
   #state;
   #saveTimer = null;
 
-  constructor(storage, banks, { onWarn = () => {}, saveDelay = DEFAULT_SAVE_DELAY } = {}) {
+  constructor(storage, banks, { onWarn = () => {}, saveDelay = DEFAULT_SAVE_DELAY, storageKey = STORAGE_KEY } = {}) {
     this.#storage = storage;
     this.#banks = banks;
     this.#onWarn = onWarn;
     this.#saveDelay = saveDelay;
+    this.#storageKey = storageKey;
     this.#state = freshState();
   }
 
@@ -113,7 +115,7 @@ export class AttemptStore {
   }
 
   #write() {
-    this.#storage.setItem(STORAGE_KEY, JSON.stringify(this.#state));
+    this.#storage.setItem(this.#storageKey, JSON.stringify(this.#state));
   }
 
   flush() {
@@ -186,7 +188,7 @@ export class AttemptStore {
     const fresh = freshState();
     let raw = null;
     try {
-      raw = this.#storage.getItem(STORAGE_KEY);
+      raw = this.#storage.getItem(this.#storageKey);
     } catch (error) {
       this.#warn(`attempt storage unreadable (${error && error.message}); starting fresh`);
       this.#state = fresh;
@@ -315,7 +317,7 @@ export class AttemptStore {
       clearTimeout(this.#saveTimer);
       this.#saveTimer = null;
     }
-    this.#storage.removeItem(STORAGE_KEY);
+    this.#storage.removeItem(this.#storageKey);
     this.#state = freshState();
   }
 

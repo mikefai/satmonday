@@ -1,3 +1,8 @@
+// Bank resolution is shared by both mock exams. A "bank set" is a plain object
+// keyed like { "rw-m1": [...], "rw-m2-easy": [...], ... } and is injected into
+// the store, controller, results view and print builder. Keying by bank set
+// rather than importing a single global bank keeps Mock 1 and Mock 2 fully
+// independent: an attempt can only ever read the bank set it started on.
 const BANK_KEYS = Object.freeze({
   rw: { m1: "rw-m1", easy: "rw-m2-easy", hard: "rw-m2-hard" },
   math: { m1: "math-m1", easy: "math-m2-easy", hard: "math-m2-hard" },

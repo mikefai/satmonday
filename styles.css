@@ -2148,3 +2148,40 @@ body {
     font-size: 1em;
   }
 }
+
+/* ---------- mock picker ---------- */
+.mock-picker {
+  margin: 1.25rem 0 0;
+  padding: 0.9rem 1.1rem 1rem;
+  border: 1px solid var(--rule, #d8d2c4);
+  border-radius: 6px;
+  background: var(--paper-raise, #fffdf8);
+}
+
+.mock-picker legend {
+  padding: 0 0.4rem;
+  font-family: var(--font-mono, monospace);
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-soft, #6b6455);
+}
+
+.mock-option {
+  display: flex;
+  align-items: baseline;
+  gap: 0.55rem;
+  padding: 0.3rem 0;
+  font-size: 0.95rem;
+  color: var(--ink, #1f1b16);
+  cursor: pointer;
+}
+
+.mock-option input {
+  accent-color: var(--navy, #1f3350);
+  transform: translateY(1px);
+}
+
+.mock-option strong {
+  font-weight: 600;
+}

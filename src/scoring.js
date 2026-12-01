@@ -6,8 +6,8 @@ import { estimateTheta, information } from "./irt.js";
 import { gradeQuestion } from "./grading.js";
 import { SCALE, EASY_PATH_CEILING, EASY_PATH_CEILING_BAND, sectionConfig } from "./config.js";
 
-export function scaledFromTheta(sectionId, theta) {
-  const anchors = SCALE.thetaAnchors[sectionId];
+export function scaledFromTheta(sectionId, theta, anchorTable = SCALE.thetaAnchors) {
+  const anchors = anchorTable[sectionId];
   if (!anchors) throw new Error(`unknown section ${sectionId}`);
   if (!Number.isFinite(theta)) return theta > 0 ? SCALE.max : SCALE.min;
   const span = anchors.max - anchors.min;
@@ -47,21 +47,21 @@ function perfectResponses(banks) {
     .map((question) => ({ item: question, correct: true }));
 }
 
-export function easyPathMaximum(sectionId, m1Bank, m2EasyBank) {
-  return scaledFromTheta(sectionId, estimateTheta(perfectResponses([m1Bank, m2EasyBank])).theta);
+export function easyPathMaximum(sectionId, m1Bank, m2EasyBank, anchorTable = SCALE.thetaAnchors) {
+  return scaledFromTheta(sectionId, estimateTheta(perfectResponses([m1Bank, m2EasyBank])).theta, anchorTable);
 }
 
-export function hardPathMaximum(sectionId, m1Bank, m2HardBank) {
-  return scaledFromTheta(sectionId, estimateTheta(perfectResponses([m1Bank, m2HardBank])).theta);
+export function hardPathMaximum(sectionId, m1Bank, m2HardBank, anchorTable = SCALE.thetaAnchors) {
+  return scaledFromTheta(sectionId, estimateTheta(perfectResponses([m1Bank, m2HardBank])).theta, anchorTable);
 }
 
-export function sectionScore(sectionId, m1Bank, m1Answers, tier, m2Bank, m2Answers) {
+export function sectionScore(sectionId, m1Bank, m1Answers, tier, m2Bank, m2Answers, { anchors = SCALE.thetaAnchors } = {}) {
   const config = sectionConfig(sectionId);
   if (tier !== "easy" && tier !== "hard") throw new Error(`unknown module 2 tier ${tier}`);
 
   const combined = [...responses(m1Bank, m1Answers), ...responses(m2Bank, m2Answers)];
   const { theta, sd } = estimateTheta(combined);
-  const rawScaled = scaledFromTheta(sectionId, theta);
+  const rawScaled = scaledFromTheta(sectionId, theta, anchors);
   const ceiling = tier === "easy" ? easyPathCeiling(sectionId) : null;
 
   const capped = ceiling !== null && rawScaled > ceiling;

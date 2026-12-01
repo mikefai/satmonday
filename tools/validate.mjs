@@ -2,7 +2,7 @@
 import { pathToFileURL } from "node:url";
 import { countWords, validateBlocks } from "../src/blocks.js";
 import {
-  BAND_MAPS,
+  bandMapFor,
   IRT_LIMITS,
   PRETEST_SLOTS,
   SECTION_IDS,
@@ -27,9 +27,9 @@ function insideBand(band, b) {
   return band === "easy" ? b >= min && b <= max : b > min && b <= max;
 }
 
-function expectedBand(sectionId, tier, slot) {
-  if (PRETEST_SLOTS[sectionId].includes(slot)) return "medium";
-  const map = BAND_MAPS[sectionId][tier];
+function expectedBand(sectionId, tier, slot, pretestSlots) {
+  if (pretestSlots[sectionId].includes(slot)) return "medium";
+  const map = bandMapFor(sectionId, pretestSlots)[tier];
   for (const band of BANDS) {
     if (map[band].includes(slot)) return band;
   }
@@ -111,7 +111,7 @@ export function scanForLeaks(question) {
     .map((surface) => `${question.id}: answer "${canonical}" appears in ${surface.name}`);
 }
 
-function validateItem(question, index, sectionId, tier, config, slots) {
+function validateItem(question, index, sectionId, tier, config, slots, pretestSlots) {
   const errors = [];
   const at = `${sectionId} ${tier} index ${index}`;
   if (!question || typeof question !== "object") return [`${at}: item must be an object`];
@@ -119,7 +119,7 @@ function validateItem(question, index, sectionId, tier, config, slots) {
   const label = typeof question.id === "string" ? question.id : at;
   const slot = index + 1;
   const spec = slots[index];
-  const pretestSlot = PRETEST_SLOTS[sectionId].includes(slot);
+  const pretestSlot = pretestSlots[sectionId].includes(slot);
   const expectedId = `${sectionId}-${MODULE_TAGS[tier]}-q${String(slot).padStart(2, "0")}`;
 
   if (question.id !== expectedId) errors.push(`${label}: id must be ${expectedId}`);
@@ -153,12 +153,12 @@ function validateItem(question, index, sectionId, tier, config, slots) {
 
   if (pretestSlot && question.scored !== false) {
     errors.push(
-      `${label}: slot ${slot} must be unscored; pretest slots are [${PRETEST_SLOTS[sectionId].join(",")}]`,
+      `${label}: slot ${slot} must be unscored; pretest slots are [${pretestSlots[sectionId].join(",")}]`,
     );
   }
   if (!pretestSlot && question.scored !== true) {
     errors.push(
-      `${label}: slot ${slot} must be scored; pretest slots are [${PRETEST_SLOTS[sectionId].join(",")}]`,
+      `${label}: slot ${slot} must be scored; pretest slots are [${pretestSlots[sectionId].join(",")}]`,
     );
   }
 
@@ -171,7 +171,7 @@ function validateItem(question, index, sectionId, tier, config, slots) {
       errors.push(`${label}: pretest slot ${slot} must be medium, got ${question.difficulty}`);
     }
   } else {
-    const expected = expectedBand(sectionId, tier, slot);
+    const expected = expectedBand(sectionId, tier, slot, pretestSlots);
     if (expected && question.difficulty !== expected) {
       errors.push(`${label}: slot ${slot} in ${tier} must be ${expected}, got ${question.difficulty}`);
     }
@@ -333,7 +333,7 @@ function validateItem(question, index, sectionId, tier, config, slots) {
   return errors;
 }
 
-export function validateModule({ sectionId, tier, bank }) {
+export function validateModule({ sectionId, tier, bank, pretestSlots = PRETEST_SLOTS }) {
   if (!SECTION_IDS.includes(sectionId)) throw new Error(`unknown section ${sectionId}`);
   if (!TIERS.includes(tier)) throw new Error(`unknown tier ${tier}`);
   const config = sectionConfig(sectionId);
@@ -355,7 +355,7 @@ export function validateModule({ sectionId, tier, bank }) {
   let desmos = 0;
 
   bank.forEach((question, index) => {
-    errors.push(...validateItem(question, index, sectionId, tier, config, slots));
+    errors.push(...validateItem(question, index, sectionId, tier, config, slots, pretestSlots));
     if (!question || typeof question !== "object") return;
     if (typeof question.id === "string") {
       if (ids.has(question.id)) errors.push(`${question.id}: duplicate id within ${sectionId} ${tier}`);
@@ -441,7 +441,7 @@ function discriminationErrors(key, bank) {
   ];
 }
 
-export function validateBankSet(banks) {
+export function validateBankSet(banks, { pretestSlots = PRETEST_SLOTS } = {}) {
   if (!banks || typeof banks !== "object") {
     return ["banks must be an object keyed by <section>-<tier>"];
   }
@@ -462,7 +462,7 @@ export function validateBankSet(banks) {
       errors.push(`${key}: unrecognized bank key, expected <section>-<tier>`);
       continue;
     }
-    for (const message of validateModule({ ...parsed, bank })) {
+    for (const message of validateModule({ ...parsed, bank, pretestSlots })) {
       errors.push(`${key}: ${message}`);
     }
     for (const question of Array.isArray(bank) ? bank : []) {
@@ -492,14 +492,25 @@ const invokedDirectly =
   typeof process.argv[1] === "string" && import.meta.url === pathToFileURL(process.argv[1]).href;
 
 if (invokedDirectly) {
+  const mockArg = process.argv.find((arg) => arg.startsWith("--mock="));
+  const mockId = mockArg ? mockArg.slice("--mock=".length) : "mock-1";
   let BANKS;
+  let pretestSlots = PRETEST_SLOTS;
   try {
-    ({ BANKS } = await import("../data/index.js"));
-  } catch {
-    console.error("validate: data/index.js is missing, so there is no bank to validate yet.");
+    const { mockById } = await import("../src/mocks.js");
+    const mock = mockById(mockId);
+    pretestSlots = mock.pretestSlots;
+    if (mock.dataDir === ".") {
+      ({ BANKS } = await import("../data/index.js"));
+    } else {
+      const module = await import(`../data/${mock.dataDir}/index.js`);
+      BANKS = module.MOCK_BANKS;
+    }
+  } catch (error) {
+    console.error(`validate: cannot load banks for ${mockId}: ${error.message}`);
     process.exit(1);
   }
-  const errors = validateBankSet(BANKS);
+  const errors = validateBankSet(BANKS, { pretestSlots });
   const total = Object.values(BANKS).reduce(
     (sum, bank) => sum + (Array.isArray(bank) ? bank.length : 0),
     0,
