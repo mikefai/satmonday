@@ -403,13 +403,24 @@ export function validateModule({ sectionId, tier, bank }) {
   return errors;
 }
 
+// The plan's bank index uses "rw-m2-easy" / "math-m2-hard" while the
+// validator's fixture API uses "rw-m2Easy" / "math-m2Hard". Both spellings
+// name the same bank; normalize here instead of duplicating any item records.
+const BANK_KEY_ALIASES = Object.freeze({ "m2-easy": "m2Easy", "m2-hard": "m2Hard" });
+
 function splitBankKey(key) {
   const split = key.indexOf("-");
   if (split === -1) return null;
   const sectionId = key.slice(0, split);
-  const tier = key.slice(split + 1);
+  const rawTier = key.slice(split + 1);
+  const tier = BANK_KEY_ALIASES[rawTier] ?? rawTier;
   if (!SECTION_IDS.includes(sectionId) || !TIERS.includes(tier)) return null;
   return { sectionId, tier };
+}
+
+function hasBank(banks, sectionId, tier) {
+  const aliases = [tier, tier.replace(/([A-Z])/g, "-$1").toLowerCase()];
+  return aliases.some((candidate) => Object.hasOwn(banks, `${sectionId}-${candidate}`));
 }
 
 function discriminationErrors(key, bank) {
@@ -437,8 +448,9 @@ export function validateBankSet(banks) {
   const errors = [];
   for (const sectionId of SECTION_IDS) {
     for (const tier of TIERS) {
-      const key = `${sectionId}-${tier}`;
-      if (!(key in banks)) errors.push(`${key}: missing bank`);
+      if (!hasBank(banks, sectionId, tier)) {
+        errors.push(`${sectionId}-${tier}: missing bank`);
+      }
     }
   }
 

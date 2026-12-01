@@ -103,7 +103,23 @@
           <h2 id="welcome-heading">SAT Monday — 2026 Digital SAT Simulator</h2>
           <p class="interstitial-copy">Two Reading and Writing modules and two Math modules, adaptive like the real digital SAT: your Module 1 performance decides whether Module 2 is the harder or the easier route. Plan about 2 hours 14 minutes of timed sections plus a 10-minute break. Everything runs locally in this browser — no account, no network, no data leaves this device.</p>
           <p id="welcome-disclaimer" class="score-disclaimer" data-score-disclaimer role="note"></p>
-          <button id="begin-button" class="submit-button" type="button">Begin exam</button>
+          <div class="welcome-actions">
+            <button id="begin-button" class="submit-button" type="button">Begin exam</button>
+            <button id="resume-attempt-button" class="control-button" type="button" hidden>Resume saved attempt</button>
+            <button id="history-open" class="control-button" type="button" aria-haspopup="dialog" aria-controls="history-view">Attempt history</button>
+          </div>
+        </section>
+
+        <section id="history-view" class="interstitial" aria-labelledby="history-heading" hidden>
+          <p class="eyebrow">Local records</p>
+          <h2 id="history-heading">Attempt history</h2>
+          <p class="interstitial-copy">The last 20 completed attempts stay in this browser only.</p>
+          <ul id="history-list" class="history-list"></ul>
+          <p id="history-empty" class="history-empty">No completed attempts yet.</p>
+          <div class="welcome-actions">
+            <button id="history-close" class="control-button" type="button">Back to welcome</button>
+            <button id="history-clear" class="danger-button" type="button">Clear history</button>
+          </div>
         </section>
 
         <section id="routing-view" class="interstitial" aria-labelledby="routing-heading" hidden>
@@ -130,7 +146,7 @@
 
           <section id="results-summary" class="results-summary" aria-label="Score summary">
             <p class="total-line">Total score <output id="results-total" class="results-total" data-score>—</output></p>
-            <p id="results-disclaimer" class="score-disclaimer" data-score-disclaimer role="note"></p>
+            <p id="results-disclaimer" class="score-disclaimer" data-score-disclaimer data-disclaimer role="note"></p>
           </section>
 
           <section class="score-rows" aria-label="Section scores">

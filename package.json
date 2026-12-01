@@ -4,7 +4,7 @@
   "type": "module",
   "description": "Full-length adaptive simulator of the 2026 Digital SAT. Local-first, zero dependencies.",
   "scripts": {
-    "test": "node --test tests/",
+    "test": "node --test tests/blocks.test.mjs tests/bank.test.mjs tests/config.test.mjs tests/grading.test.mjs tests/irt.test.mjs tests/render.test.mjs tests/routing.test.mjs tests/scoring.test.mjs tests/store.test.mjs tests/timer.test.mjs",
     "validate": "node tools/validate.mjs",
     "calibrate": "node tools/calibrate.mjs",
     "serve": "python -m http.server 8000 --bind 127.0.0.1"

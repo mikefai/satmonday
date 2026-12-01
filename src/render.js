@@ -494,3 +494,133 @@ export function emphasizePivotWords(container) {
     strong.appendChild(word);
   }
 }
+
+const CHOICE_IDS = Object.freeze(["A", "B", "C", "D"]);
+
+function announceLive(message) {
+  const region = document.getElementById("live-region");
+  if (!region) return;
+  region.textContent = "";
+  // A fresh node guarantees the live region announces a repeated message.
+  region.appendChild(document.createTextNode(message));
+}
+
+// Task 21: the only sanctioned renderer for the answer area. It reads
+// question.type, question.id and question.choices — never question.answer.
+// The fifth argument is optional so the four-argument plan interface stays
+// valid; the exam controller passes its shared renderer in production.
+export function renderAnswerArea(question, container, state, handlers, renderer = null) {
+  if (!question || typeof question !== "object") {
+    throw new TypeError("renderAnswerArea requires a question object");
+  }
+  if (!container || typeof container.replaceChildren !== "function") {
+    throw new TypeError("renderAnswerArea requires a DOM container element");
+  }
+  if (!handlers || typeof handlers.onAnswer !== "function" || typeof handlers.onEliminate !== "function") {
+    throw new TypeError("renderAnswerArea requires onAnswer and onEliminate handlers");
+  }
+  if (question.type !== "mcq" && question.type !== "spr") {
+    throw new Error(`unsupported question type ${question.type}`);
+  }
+
+  const math = renderer instanceof MathRenderer
+    ? renderer
+    : new MathRenderer({ onWarning: announceLive });
+  const response = typeof state?.response === "string" ? state.response : "";
+  const eliminated = Array.isArray(state?.eliminated) ? state.eliminated : [];
+  container.replaceChildren();
+
+  if (question.type === "mcq") {
+    const choices = Array.isArray(question.choices) ? question.choices.slice(0, 4) : [];
+    const rows = new Map();
+
+    for (const choice of choices) {
+      if (!CHOICE_IDS.includes(choice.id)) continue;
+      const isSelected = response === choice.id;
+      const isEliminated = eliminated.includes(choice.id);
+
+      const label = document.createElement("label");
+      label.className = `choice-row${isEliminated ? " eliminated" : ""}`;
+      label.dataset.choiceId = choice.id;
+
+      const input = document.createElement("input");
+      input.type = "radio";
+      input.name = `answer-${question.id}`;
+      input.value = choice.id;
+      input.checked = isSelected;
+
+      const content = document.createElement("span");
+      content.className = "choice-content";
+      renderBlocks(choice.blocks, content, math, { inline: true });
+
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "eliminate-button";
+      button.dataset.choiceId = choice.id;
+      button.setAttribute("aria-pressed", String(isEliminated));
+      button.setAttribute("aria-label", `${isEliminated ? "Restore" : "Eliminate"} choice ${choice.id}`);
+      button.textContent = isEliminated ? "Restore" : "Eliminate ✕";
+      button.disabled = isSelected;
+      button.addEventListener("click", (event) => {
+        event.preventDefault();
+        event.stopPropagation();
+        if (isSelected) {
+          announceLive("You cannot eliminate the selected choice. Choose another answer first.");
+          return;
+        }
+        handlers.onEliminate(choice.id);
+      });
+
+      input.addEventListener("change", () => {
+        if (input.checked) handlers.onAnswer(choice.id);
+      });
+
+      label.append(input, content, button);
+      container.appendChild(label);
+      rows.set(choice.id, { label, input, button });
+    }
+
+    // Real-key shortcuts. event.code is the only reliable source: Shift+1
+    // reports key "!" and would silently die under a key-based handler.
+    // Assigned rather than added: renderAnswerArea runs on every navigation,
+    // so addEventListener here would stack duplicate handlers on the container.
+    container.onkeydown = (event) => {
+      if (!event.shiftKey || !/^Digit[1-4]$/.test(event.code)) return;
+      const choiceId = CHOICE_IDS[Number(event.code.slice(-1)) - 1];
+      const row = rows.get(choiceId);
+      if (!row) return;
+      event.preventDefault();
+      event.stopPropagation();
+      if (row.input.checked) {
+        announceLive("You cannot eliminate the selected choice. Choose another answer first.");
+        return;
+      }
+      handlers.onEliminate(choiceId);
+    };
+    return;
+  }
+
+  const wrapper = document.createElement("div");
+  wrapper.className = "spr-answer";
+  const label = document.createElement("label");
+  label.className = "spr-label";
+  label.htmlFor = `spr-${question.id}`;
+  label.textContent = "Your answer";
+  const input = document.createElement("input");
+  input.id = `spr-${question.id}`;
+  input.type = "text";
+  input.inputMode = "decimal";
+  input.autocomplete = "off";
+  input.spellcheck = false;
+  input.className = "spr-input";
+  input.value = response;
+  const help = document.createElement("p");
+  help.className = "spr-help";
+  help.textContent = "Enter an exact value. Fractions like 5/3 and mixed numbers like 1 2/3 are accepted. Decimals must be exact.";
+  // The store already debounces writes by its save delay, so every keystroke
+  // is safe to forward without a second timer in the view layer.
+  input.addEventListener("input", () => handlers.onAnswer(input.value));
+  wrapper.append(label, input, help);
+  container.appendChild(wrapper);
+  container.onkeydown = null;
+}

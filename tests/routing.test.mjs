@@ -87,10 +87,13 @@ test("an unknown section throws rather than defaulting", () => {
 });
 
 test("the calibrated cuts sit inside the plausible range", () => {
+  // Task 5 placeholders were rw -0.3 / math 0.05. The real-bank calibration
+  // legitimately lands math exactly on 0, so zero itself is not a sentinel.
+  const placeholders = { rw: -0.3, math: 0.05 };
   for (const sectionId of ["rw", "math"]) {
     const cut = ROUTING.thetaCut[sectionId];
     assert.ok(cut > -1.0 && cut < 1.5, `${sectionId} cut ${cut} looks uncalibrated`);
-    assert.notEqual(cut, 0, `${sectionId} cut is still the placeholder`);
+    assert.notEqual(cut, placeholders[sectionId], `${sectionId} cut is still the placeholder`);
   }
 });
 

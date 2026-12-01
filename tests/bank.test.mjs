@@ -5,7 +5,8 @@ import { validateModule, validateBankSet, scanForLeaks } from "../tools/validate
 import { makeValidRwModule, makeValidMathModule } from "./fixtures/valid-bank.mjs";
 import { brokenVariants } from "./fixtures/broken-bank.mjs";
 import { text, notes } from "../src/blocks.js";
-import { IRT_LIMITS } from "../src/config.js";
+import { IRT_LIMITS, ROUTING, SCALE } from "../src/config.js";
+import { BANKS, ALL_ITEMS, bankFor, moduleBankByKey } from "../data/index.js";
 
 const TIERS = ["m1", "m2Easy", "m2Hard"];
 
@@ -204,4 +205,56 @@ test("HTML markup in a text block is rejected, while a bare stem-final pivot wor
   bank[0].blocks = [text(`${stem.slice(0, -4)}<strong>least</strong>`)];
   const errors = validateModule({ sectionId: "rw", tier: "m1", bank });
   assert.ok(errors.some((e) => e.includes("HTML markup")), errors.join("; "));
+});
+
+test("the real bank holds 147 items across six modules", () => {
+  assert.equal(ALL_ITEMS.length, 147);
+  assert.equal(Object.keys(BANKS).length, 6);
+  assert.equal(BANKS["rw-m1"].length, 27);
+  assert.equal(BANKS["rw-m2-easy"].length, 27);
+  assert.equal(BANKS["rw-m2-hard"].length, 27);
+  assert.equal(BANKS["math-m1"].length, 22);
+  assert.equal(BANKS["math-m2-easy"].length, 22);
+  assert.equal(BANKS["math-m2-hard"].length, 22);
+});
+
+test("the real bank passes whole-bank validation", () => {
+  assert.deepEqual(validateBankSet(BANKS), []);
+});
+
+test("bankFor resolves every section and tier", () => {
+  for (const sectionId of ["rw", "math"]) {
+    for (const tier of ["m1", "easy", "hard"]) {
+      assert.ok(bankFor(sectionId, tier).length > 0);
+    }
+  }
+  assert.throws(() => bankFor("science", "m1"));
+  assert.throws(() => bankFor("rw", "middle"));
+});
+
+test("moduleBankByKey resolves Module 2 only after routing", () => {
+  assert.equal(moduleBankByKey(BANKS, "rw-m1", {}).length, 27);
+  assert.equal(moduleBankByKey(BANKS, "rw-m2", { rw: "easy" }), BANKS["rw-m2-easy"]);
+  assert.equal(moduleBankByKey(BANKS, "math-m2", { math: "hard" }), BANKS["math-m2-hard"]);
+  assert.throws(() => moduleBankByKey(BANKS, "rw-m2", { rw: null }));
+});
+
+test("the calibrated routing cut and scale anchors match the real bank exactly", () => {
+  assert.deepEqual(ROUTING.thetaCut, { rw: -0.15, math: 0 });
+  assert.deepEqual(SCALE.thetaAnchors, {
+    rw: { min: -3.0609, max: 2.9787 },
+    math: { min: -3.009, max: 2.8813 },
+  });
+});
+
+test("every easy scored item discriminates at least as well as every hard scored item, on average", () => {
+  for (const [key, bank] of Object.entries(BANKS)) {
+    const scored = bank.filter((item) => item.scored !== false);
+    const mean = (band) => {
+      const items = scored.filter((item) => item.difficulty === band);
+      return items.reduce((sum, item) => sum + item.irt.a, 0) / items.length;
+    };
+    assert.ok(mean("easy") >= mean("hard"),
+      `${key}: mean easy discrimination ${mean("easy")} below mean hard ${mean("hard")}`);
+  }
 });

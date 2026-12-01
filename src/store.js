@@ -273,6 +273,36 @@ export class AttemptStore {
     this.#scheduleSave();
   }
 
+  // Called by the controller when the examinee leaves the routing
+  // interstitial. The route itself was computed and frozen at Module 1
+  // submission; this only activates the Module 2 attempt.
+  advanceFromRouting(sectionId) {
+    const from = `${sectionId}-routing`;
+    if (this.#state.phase !== from) {
+      this.#warn(`advanceFromRouting refused in phase ${this.#state.phase}`);
+      return null;
+    }
+    const next = NEXT_PHASE[from];
+    this.#state.phase = next;
+    this.#state.modules[next].status = "active";
+    this.#scheduleSave();
+    return next;
+  }
+
+  // Break time is untimed with respect to modules but still persisted, so a
+  // reload cannot restart a break that was already in progress.
+  setBreakRemaining(seconds, deadlineMs) {
+    if (this.#state.phase !== "break") {
+      this.#warn(`setBreakRemaining refused in phase ${this.#state.phase}`);
+      return;
+    }
+    this.#state.breakRemaining = Number.isFinite(seconds)
+      ? clamp(seconds, 0, BREAK_SECONDS)
+      : this.#state.breakRemaining;
+    this.#state.breakDeadline = finiteOrNull(deadlineMs);
+    this.#scheduleSave();
+  }
+
   finish() {
     this.#state.phase = "results";
     this.#state.completedAt = Date.now();
@@ -339,6 +369,20 @@ export class AttemptStore {
     const existing = Array.isArray(module.eliminated[questionId]) ? module.eliminated[questionId] : [];
     module.eliminated[questionId] = [...new Set([...existing, choiceId])].sort();
     this.#scheduleSave();
+  }
+
+  // The answer area presents elimination as a toggle, so the store needs a
+  // real toggle operation. `eliminate` stays additive for existing callers.
+  toggleEliminate(key, questionId, choiceId) {
+    const module = this.#activeModule(key, "toggleEliminate");
+    if (!module || !this.#isKnownId(key, questionId)) return false;
+    const existing = Array.isArray(module.eliminated[questionId]) ? module.eliminated[questionId] : [];
+    const next = existing.includes(choiceId)
+      ? existing.filter((id) => id !== choiceId)
+      : [...existing, choiceId].sort();
+    module.eliminated[questionId] = next;
+    this.#scheduleSave();
+    return next.includes(choiceId);
   }
 
   toggleFlag(key, questionId) {
