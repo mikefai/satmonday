@@ -1,6 +1,6 @@
 {
+  "$schema": "https://openapi.vercel.sh/vercel.json",
   "buildCommand": "",
   "outputDirectory": ".",
-  "installCommand": "",
-  "ignore": ["tests", "tools", "docs", ".superpowers", ".gitattributes"]
+  "installCommand": ""
 }

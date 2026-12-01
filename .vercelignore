@@ -1,0 +1,7 @@
+# Development and verification files — not part of the shipped static app.
+tests/
+tools/
+docs/
+.superpowers/
+.workbuddy-ai/
+.gitattributes
