@@ -346,7 +346,9 @@ export class ExamController {
     const container = byId("answer-area");
     if (!container) return;
     for (const input of container.querySelectorAll('input[type="radio"]')) {
-      input.checked = input.value === response;
+      const selected = input.value === response;
+      input.checked = selected;
+      input.closest(".choice-row")?.classList.toggle("is-selected", selected);
     }
   }
 
@@ -358,7 +360,7 @@ export class ExamController {
     row.classList.toggle("eliminated", eliminated);
     button.setAttribute("aria-pressed", String(eliminated));
     button.setAttribute("aria-label", `${eliminated ? "Restore" : "Eliminate"} choice ${choiceId}`);
-    button.textContent = eliminated ? "Restore" : "Eliminate ✕";
+    button.textContent = eliminated ? "Restore" : "×";
   }
 
   #answer(response) {

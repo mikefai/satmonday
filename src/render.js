@@ -160,8 +160,54 @@ export function renderBlocks(blocks, container, renderer, options = {}) {
     return;
   }
   const inline = options.inline === true;
-  for (const block of blocks) container.appendChild(buildBlock(block, inline));
+  if (inline) {
+    for (const block of blocks) container.appendChild(buildBlock(block, true));
+  } else {
+    renderProseRuns(blocks, container);
+  }
   renderer.renderRoot(container);
+}
+
+// Adjacent text/tex blocks are one sentence split around inline math. Rendering
+// each tex block as its own centered paragraph leaves giant holes in the stem,
+// so flow them into a single paragraph and let KaTeX render inline.
+function renderProseRuns(blocks, container) {
+  let run = [];
+  const flush = () => {
+    if (run.length === 0) return;
+    const paragraph = document.createElement("p");
+    paragraph.className = "block-prose";
+    run.forEach((block, index) => {
+      if (index > 0) {
+        const previous = run[index - 1];
+        const needsSpace =
+          !/\s$/.test(String(previous.value ?? "")) && !/^\s/.test(String(block.value ?? ""));
+        if (needsSpace) paragraph.appendChild(document.createTextNode(" "));
+      }
+      const span = document.createElement("span");
+      if (block.kind === "text") {
+        span.className = "block-text-inline";
+        span.textContent = block.value;
+      } else {
+        span.className = "block-math-inline";
+        span.setAttribute("data-tex", block.value);
+        span.setAttribute("data-display", "false");
+      }
+      paragraph.appendChild(span);
+    });
+    container.appendChild(paragraph);
+    run = [];
+  };
+
+  for (const block of Array.isArray(blocks) ? blocks : []) {
+    if (block && (block.kind === "text" || block.kind === "tex")) {
+      run.push(block);
+    } else {
+      flush();
+      if (block) container.appendChild(buildBlock(block, false));
+    }
+  }
+  flush();
 }
 
 const SVG_NS = "http://www.w3.org/2000/svg";
@@ -434,26 +480,39 @@ export function renderQuestionShell(question, stage, renderer, state) {
 
   stage.replaceChildren();
 
+  const header = document.createElement("div");
+  header.className = "question-header";
+
   const number = document.createElement("p");
   number.id = "question-number";
+  number.className = "question-number";
   number.textContent = `Question ${question.number} of ${total}`;
 
-  const domain = document.createElement("p");
+  const context = document.createElement("div");
+  context.className = "question-context";
+  const domain = document.createElement("span");
   domain.id = "question-domain";
+  domain.className = "question-domain";
   domain.textContent = domainText;
-
-  const topics = document.createElement("p");
+  const topics = document.createElement("span");
   topics.id = "question-topics";
+  topics.className = "question-topics";
   topics.textContent = skillText;
+  context.append(domain, topics);
 
   const status = document.createElement("p");
   status.id = "question-status";
+  status.className = "status-badge";
   status.textContent = flagged ? "Flagged" : answered ? "Answered" : "Unanswered";
+  if (flagged) status.classList.add("flagged");
+
+  header.append(number, context, status);
 
   const content = document.createElement("div");
   content.id = "question-content";
+  content.className = "question-content";
 
-  stage.append(number, domain, topics, status, content);
+  stage.append(header, content);
 
   renderBlocks(question.blocks, content, renderer);
   buildFigure(question.diagram, content, renderer);
@@ -533,6 +592,10 @@ export function renderAnswerArea(question, container, state, handlers, renderer 
   if (question.type === "mcq") {
     const choices = Array.isArray(question.choices) ? question.choices.slice(0, 4) : [];
     const rows = new Map();
+    const group = document.createElement("div");
+    group.className = "mcq-choices";
+    group.setAttribute("role", "radiogroup");
+    group.setAttribute("aria-label", "Answer choices");
 
     for (const choice of choices) {
       if (!CHOICE_IDS.includes(choice.id)) continue;
@@ -540,14 +603,22 @@ export function renderAnswerArea(question, container, state, handlers, renderer 
       const isEliminated = eliminated.includes(choice.id);
 
       const label = document.createElement("label");
-      label.className = `choice-row${isEliminated ? " eliminated" : ""}`;
+      label.className = "choice-row";
+      if (isSelected) label.classList.add("is-selected");
+      if (isEliminated) label.classList.add("eliminated");
       label.dataset.choiceId = choice.id;
 
       const input = document.createElement("input");
       input.type = "radio";
+      input.className = "choice-input";
       input.name = `answer-${question.id}`;
       input.value = choice.id;
       input.checked = isSelected;
+
+      const letter = document.createElement("span");
+      letter.className = "choice-letter";
+      letter.setAttribute("aria-hidden", "true");
+      letter.textContent = choice.id;
 
       const content = document.createElement("span");
       content.className = "choice-content";
@@ -559,7 +630,7 @@ export function renderAnswerArea(question, container, state, handlers, renderer 
       button.dataset.choiceId = choice.id;
       button.setAttribute("aria-pressed", String(isEliminated));
       button.setAttribute("aria-label", `${isEliminated ? "Restore" : "Eliminate"} choice ${choice.id}`);
-      button.textContent = isEliminated ? "Restore" : "Eliminate ✕";
+      button.textContent = isEliminated ? "Restore" : "×";
       button.disabled = isSelected;
       button.addEventListener("click", (event) => {
         event.preventDefault();
@@ -575,10 +646,11 @@ export function renderAnswerArea(question, container, state, handlers, renderer 
         if (input.checked) handlers.onAnswer(choice.id);
       });
 
-      label.append(input, content, button);
-      container.appendChild(label);
+      label.append(input, letter, content, button);
+      group.appendChild(label);
       rows.set(choice.id, { label, input, button });
     }
+    container.appendChild(group);
 
     // Real-key shortcuts. event.code is the only reliable source: Shift+1
     // reports key "!" and would silently die under a key-based handler.
