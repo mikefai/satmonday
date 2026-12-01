@@ -174,15 +174,18 @@ Reject the item if any of these is true:
   inline in the stimulus.
 - At most one level of syntactic subordination per sentence in an R&W stem.
   Sentences needing two levels get split.
-- If the stem turns on `not`, `except`, or `least`, that pivot word must be
-  visually emphasized. **The convention is an inline `<strong>` tag inside the
-  `text` block**, e.g. `text("... all of the following <strong>except</strong>")`.
-  No new block kind is needed and none may be invented. The validator enforces
-  this for the common SAT pattern — a stem whose **final** word is a bare
-  `not` / `except` / `least` — and rejects it until the word is wrapped. A pivot
-  word earlier in the stem is not mechanically checked; catch those at the human
-  review gate. `render.js` separately auto-emphasizes a *leading* pivot word, so
-  the two never collide on the same item.
+- If the stem turns on `not`, `except`, or `least`, **write the bare word and
+  do nothing else.** `render.js` walks the rendered text nodes and wraps a
+  leading or trailing `not` / `except` / `least` in `<strong class="pivot-word">`
+  automatically. A pivot word buried mid-sentence is not caught mechanically —
+  reword so the pivot lands at the start or the end, or catch it at the human
+  review gate.
+- **Never put HTML markup in a `text` block.** Text blocks are rendered with
+  `textContent`, so `<strong>`, `<em>`, `<u>`, and `<br>` all reach the student
+  as literal characters. The validator rejects any tag in a `text` block. For
+  emphasis or underlining inside prose, use a separate `tex` block —
+  `tex`\underline{\text{attributable}}`` — which is how §9 marks the
+  WordsInContext blank. For math, always use `tex`.
 - Every figure has `role="img"`, a `<title>`, and a `<desc>` that describe only
   what is *given*.
 

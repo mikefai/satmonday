@@ -188,15 +188,20 @@ test("scored and pretest item counts are validated against config, not trusted f
   assert.ok(errors.some((e) => e.includes("2 unscored items, got 3")), errors.join("; "));
 });
 
-test("an unemphasized pivot word at the end of a stem is rejected until emphasized", () => {
+test("HTML markup in a text block is rejected, while a bare stem-final pivot word is accepted", () => {
   const stem =
     "A sufficiently long reading and writing stimulus for the item supplies " +
     "background context, one stated claim, a piece of supporting evidence, and the stem ends with least";
   const bank = makeValidRwModule("m1");
-  bank[0].blocks = [text(stem)];
-  const errors = validateModule({ sectionId: "rw", tier: "m1", bank });
-  assert.ok(errors.some((e) => e.includes("pivot word")), errors.join("; "));
 
-  bank[0].blocks = [text(`${stem.slice(0, -4)}<strong>least</strong>`)];
+  // render.js emphasizePivotWords wraps a trailing not/except/least itself, so
+  // the bare word is the correct authoring form and must validate clean.
+  bank[0].blocks = [text(stem)];
   assert.deepEqual(validateModule({ sectionId: "rw", tier: "m1", bank }), []);
+
+  // Text blocks render through textContent, so markup would reach the student
+  // as literal characters.
+  bank[0].blocks = [text(`${stem.slice(0, -4)}<strong>least</strong>`)];
+  const errors = validateModule({ sectionId: "rw", tier: "m1", bank });
+  assert.ok(errors.some((e) => e.includes("HTML markup")), errors.join("; "));
 });

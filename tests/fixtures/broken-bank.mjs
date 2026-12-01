@@ -138,14 +138,9 @@ export function brokenVariants() {
       },
     },
     {
-      name: "unemphasized-pivot-word",
+      name: "html-markup-in-text-block",
       mutate: (bank) => {
-        bank[0].blocks = [
-          text(
-            "A sufficiently long reading and writing stimulus for the item supplies " +
-            "background context, one stated claim, a piece of supporting evidence, and the stem ends with least",
-          ),
-        ];
+        bank[0].blocks = [text(`${bank[0].blocks[0].value} <strong>least</strong>`)];
         return bank;
       },
     },

@@ -15,10 +15,12 @@ const TIERS = Object.freeze(["m1", "m2Easy", "m2Hard"]);
 const BANDS = Object.freeze(["easy", "medium", "hard"]);
 const TEACHING_KEYS = Object.freeze(["hook", "approach", "shortcut", "rigorous", "trap"]);
 const CHOICE_IDS = Object.freeze(["A", "B", "C", "D"]);
-const PIVOT_WORDS = Object.freeze(["not", "except", "least"]);
 const DESMOS_MINIMUM = 6;
 
-const PIVOT_RE = new RegExp(`(?:^|\\s)(?:${PIVOT_WORDS.join("|")})[.!?]?\\s*$`, "i");
+// Any tag opener or comment start. Text blocks are rendered with textContent,
+// so markup would reach the student as literal characters. A bare "<" in
+// prose ("if n < 3") does not match, because a letter must follow.
+const MARKUP_RE = /<\/?[a-zA-Z][^>]*>|<!--/;
 
 function insideBand(band, b) {
   const { min, max } = IRT_LIMITS.bands[band];
@@ -310,12 +312,21 @@ function validateItem(question, index, sectionId, tier, config, slots) {
         errors.push(`${label}: stem word count ${words} outside ${min}-${max}`);
       }
     }
-    const lastText = [...question.blocks].reverse().find((block) => block?.kind === "text");
-    if (lastText && PIVOT_RE.test(String(lastText.value ?? ""))) {
-      errors.push(
-        `${label}: stem ends with an unemphasized pivot word (${PIVOT_WORDS.join("/")}); wrap it in <strong>`,
-      );
-    }
+    // A stem-final pivot word is correct as bare text: render.js
+    // emphasizePivotWords wraps a leading or trailing not/except/least itself.
+    // What must never appear is markup, because text blocks are rendered with
+    // textContent and tags would reach the student literally.
+    question.blocks.forEach((block, blockIndex) => {
+      if (block?.kind !== "text" || typeof block.value !== "string") return;
+      if (MARKUP_RE.test(block.value)) {
+        errors.push(
+          `${label}: blocks[${blockIndex}] contains HTML markup. Text blocks are rendered with ` +
+            "textContent, so tags appear to the student literally. Write the bare word (the renderer " +
+            "emphasizes a leading or trailing not/except/least itself), or use a tex block for " +
+            "\\underline{} and \\textbf{}.",
+        );
+      }
+    });
   }
 
   errors.push(...scanForLeaks(question));
