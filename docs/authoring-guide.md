@@ -174,14 +174,15 @@ Reject the item if any of these is true:
   inline in the stimulus.
 - At most one level of syntactic subordination per sentence in an R&W stem.
   Sentences needing two levels get split.
-- If the item turns on `not`, `except`, or `least`, that pivot word must be
-  visually emphasized in the rendered stem. There is no emphasis block kind in
-  `src/blocks.js` — the four kinds are `tex`, `text`, `table`, `notes` — so
-  **this is a human review-gate check, not a validator rule.** In practice,
-  authors put the pivot inside a `tex` block as `\textbf{not}`. Do not invent a
-  new block kind or a bespoke marker for this; if the convention ever needs
-  mechanical enforcement it means changing `src/blocks.js` and the renderer
-  together, which is a plan-level decision, not an authoring one.
+- If the stem turns on `not`, `except`, or `least`, that pivot word must be
+  visually emphasized. **The convention is an inline `<strong>` tag inside the
+  `text` block**, e.g. `text("... all of the following <strong>except</strong>")`.
+  No new block kind is needed and none may be invented. The validator enforces
+  this for the common SAT pattern — a stem whose **final** word is a bare
+  `not` / `except` / `least` — and rejects it until the word is wrapped. A pivot
+  word earlier in the stem is not mechanically checked; catch those at the human
+  review gate. `render.js` separately auto-emphasizes a *leading* pivot word, so
+  the two never collide on the same item.
 - Every figure has `role="img"`, a `<title>`, and a `<desc>` that describe only
   what is *given*.
 
