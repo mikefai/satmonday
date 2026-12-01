@@ -7,7 +7,7 @@ import {
   skillLabel,
   studentProjection,
 } from "./render.js";
-import { bankFor } from "../data/index.js";
+import { bankFor } from "./bank-resolve.js";
 
 const SECTION_NAMES = Object.freeze({ rw: "Reading and Writing", math: "Math" });
 const byId = (id) => document.getElementById(id);
@@ -23,6 +23,7 @@ export class ResultsView {
   #root;
   #renderer;
   #announce;
+  #banks = null;
 
   constructor({ root, renderer, announce } = {}) {
     if (!root || typeof root.querySelector !== "function") {
@@ -40,11 +41,12 @@ export class ResultsView {
     if (state?.phase !== "results") {
       throw new Error("results are only available after the attempt is complete");
     }
+    this.#banks = banks;
     const results = {};
     for (const sectionId of ["rw", "math"]) {
-      const m1Bank = bankFor(sectionId, "m1");
+      const m1Bank = bankFor(this.#banks, sectionId, "m1");
       const tier = state.routes[sectionId];
-      const m2Bank = bankFor(sectionId, tier === "hard" ? "hard" : "easy");
+      const m2Bank = bankFor(this.#banks, sectionId, tier === "hard" ? "hard" : "easy");
       results[sectionId] = sectionScore(
         sectionId,
         m1Bank,
@@ -71,9 +73,9 @@ export class ResultsView {
 
     const contributions = {};
     for (const sectionId of ["rw", "math"]) {
-      const m1Bank = bankFor(sectionId, "m1");
+      const m1Bank = bankFor(this.#banks, sectionId, "m1");
       const tier = state.routes[sectionId];
-      const m2Bank = bankFor(sectionId, tier === "hard" ? "hard" : "easy");
+      const m2Bank = bankFor(this.#banks, sectionId, tier === "hard" ? "hard" : "easy");
       const answers = {
         ...state.modules[`${sectionId}-m1`].answers,
         ...state.modules[`${sectionId}-m2`].answers,
@@ -206,8 +208,8 @@ export class ResultsView {
     for (const sectionId of ["rw", "math"]) {
       const tier = state.routes[sectionId];
       const banksToScan = [
-        bankFor(sectionId, "m1"),
-        bankFor(sectionId, tier === "hard" ? "hard" : "easy"),
+        bankFor(this.#banks, sectionId, "m1"),
+        bankFor(this.#banks, sectionId, tier === "hard" ? "hard" : "easy"),
       ];
       for (const bank of banksToScan) {
         for (const question of bank) {
@@ -242,8 +244,8 @@ export class ResultsView {
     for (const sectionId of ["rw", "math"]) {
       const tier = state.routes[sectionId];
       const banksToScan = [
-        bankFor(sectionId, "m1"),
-        bankFor(sectionId, tier === "hard" ? "hard" : "easy"),
+        bankFor(this.#banks, sectionId, "m1"),
+        bankFor(this.#banks, sectionId, tier === "hard" ? "hard" : "easy"),
       ];
       banksToScan.forEach((bank, bankIndex) => {
         const moduleKey = bankIndex === 0 ? `${sectionId}-m1` : `${sectionId}-m2`;

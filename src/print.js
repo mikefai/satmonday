@@ -1,4 +1,4 @@
-import { BANKS, bankFor, moduleBankByKey } from "../data/index.js";
+import { bankFor } from "./bank-resolve.js";
 import { sectionConfig } from "./config.js";
 import { renderBlocks, renderFigure, studentProjection, domainLabel, skillLabel } from "./render.js";
 
@@ -21,20 +21,22 @@ function labelFor(moduleKey) {
 export class PrintBuilder {
   #renderer;
   #root;
+  #banks;
 
-  constructor({ renderer } = {}) {
+  constructor({ renderer, banks } = {}) {
     if (!renderer || typeof renderer.renderRoot !== "function") {
       throw new TypeError("PrintBuilder requires a MathRenderer");
     }
     this.#renderer = renderer;
+    this.#banks = banks;
     this.#root = document.getElementById("print-root");
   }
 
   #resolveBank(moduleKey, routes) {
-    if (!moduleKey.endsWith("-m2")) return bankFor(moduleKey.startsWith("rw") ? "rw" : "math", "m1");
     const sectionId = moduleKey.startsWith("rw") ? "rw" : "math";
+    if (!moduleKey.endsWith("-m2")) return bankFor(this.#banks, sectionId, "m1");
     const tier = routes?.[sectionId];
-    return bankFor(sectionId, tier === "easy" ? "easy" : "hard");
+    return bankFor(this.#banks, sectionId, tier === "easy" ? "easy" : "hard");
   }
 
   #notTaken(moduleKey, routes) {

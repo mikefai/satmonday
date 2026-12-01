@@ -1,0 +1,38 @@
+{
+  "source_authority": "以 College Board 官方来源为主：SAT Suite《Math Specifications》（数学大纲，现行版本）与 Bluebook 官方模拟考说明；辅以主流备考机构 Magoosh（2026-06）、PrepScholar（2024-08）、Princeton Review、GeeksforGeeks 及独立分析站 basic-mathematics.com；中文机构文章（TD SAT 教研组 2025-04、新东方 2026-11）为未经官方证实的二手推算，仅用于标注不确定性。",
+  "source_url": [
+    "https://collegereadiness.collegeboard.org/about/alignment/math/psat-nmsqt-sat",
+    "https://satsuite.collegeboard.org/practice/practice-tests/bluebook",
+    "https://www.worldeducation.info/international-tests/sat",
+    "https://magoosh.com/sat/sat-score-calculator/",
+    "https://magoosh.com/sat/new-digital-sat-format/",
+    "https://blog.prepscholar.com/digital-sat-format",
+    "https://www.geeksforgeeks.org/sat/digital-sat-format/",
+    "https://www.basic-mathematics.com/sat-math.html",
+    "https://mp.weixin.qq.com/s?__biz=MzU5ODQzMTk2NA==&mid=2248041994&idx=2&sn=57b23499e65f5720b4fc4478e23e8df8",
+    "https://sat.xdf.cn/202611/15513855.html"
+  ],
+  "updated_date": "College Board《Math Specifications》为 2025–2026 学年持续有效的现行官方说明；世界教育信息网 SAT 指南 2026 年 10 月复核；Magoosh 分数计算器 2026 年 6 月 10 日更新；Magoosh 格式指南 2024 年 10 月 31 日；PrepScholar 2024 年 8 月 9 日；TD SAT 打分机制实验 2025 年 4 月 12 日；新东方自适应分析 2026 年 11 月 23 日。",
+  "section_module": "数学（Math）是第二个计分部分，位于阅读与写作之后（两科之间有 10 分钟休息）。数学分为两个模块：Module 1 为中等难度的路由模块，Module 2 为依据 Module 1 表现分配的较易或较难版本。每个模块 22 题、35 分钟，全部分共 44 题、70 分钟。",
+  "question_type": "两种题型：（1）四选一多项选择题（multiple-choice），约占 75%，第三方统计通常为全卷 33 题；（2）学生自作答题（student-produced response，SPR，即原 grid-in 填空题），约占 25%，通常为 11 题，无选项、需自行输入答案。SPR 输入规则：可输入整数、小数或分数；分数不必约分（如 7/2 可接受），带分数必须写成假分数（3 1/2 应写成 7/2 或 3.5）；若答案有多个，输入其中任意一个即可；长小数需尽量填满输入框（如 2/3 可输入 .6666 或 .6667）。数学全程允许使用计算器：Bluebook 内置 Desmos 图形计算器，也可携带 College Board 批准的电池供电手持计算器，并提供屏幕公式表。",
+  "item_count": "官方《Math Specifications》明确：全部分 44 题，每模块 20 道计分题（operational）+2 道预测/试验题（pretest，不计分且考生无法识别），合计 40 道计分题。官方领域分布约为：代数 ≈35%、高等数学 ≈35%、问题解决与数据分析 ≈15%、几何与三角 ≈15%（按 40 道计分题折算约 14、14、6、6 题；备考机构常给出 13–15、13–15、5–7、5–7 的区间）。[不确定：选择题与自作答题在单个模块中的确切数量官方未固定，33 选择+11 SPR 的全卷拆分来自第三方统计；各领域题数随考卷浮动]",
+  "timing": "数学部分总计 70 分钟，每模块 35 分钟，官方换算约 1 分 35 秒/题（约 1.5 分钟/题）；两科之间 10 分钟休息，数学两模块之间没有额外休息；Module 1 一旦结束不可返回修改，仅能在当前模块内自由跳题与改答。获准延时的考生时限会延长。",
+  "difficulty_band": "官方仅作定性描述：Module 1 是难度适中的路由模块，包含易、中、难题目的混合；Module 2 依据 Module 1 表现分为较易（easier）与较难（harder）两个版本。题目难度按预先标定的难度等级由等值系统处理，答对更难题目可在最终量表分中获得更高权重（第三方解读）。各难度档的具体占比、路由临界值、分档标准 College Board 均未公开。[不确定]",
+  "scoring_treatment": "40 道计分题计入原始分：答对得 1 分，答错或空白均不扣分（无猜测惩罚）。每模块 2 道预测题用于后续试卷研发与等值，不计入考生成绩，且考生无法辨别，因此官方建议每道题都尽力作答。Module 1 的表现同时决定 Module 2 的难度路由。[不确定：单题分值细节——TD SAT 基于 Bluebook Practice 7 的实验推算数学除预测题外每题约值 10 个量表分点，且多题组合扣分非线性；该结论仅适用于单一套题，非官方规则]",
+  "score_range": "数学部分量表分 200–800，总分 400–1600（阅读写作与数学各 200–800 相加）；量表分最小报告单位为 10 分。第三方实验推算每题约影响 10 分（数学）或 10–30 分（阅读写作），但这不是官方公布的固定换算表。[不确定：单题换算细节]",
+  "easy_route_cap": "College Board 从未公布简单模块 2 的分数上限，第三方估计彼此冲突：Magoosh（2026-06）认为简单模块单科上限约 660–700；新东方（2026-11）称简单组上限 650、困难组区间 500–800；TD SAT（2025-04）对 Practice 7 的实测显示数学简单模块最高 570、困难模块最低 460；另有 2025 年中文文章称简单模式总分天花板为 1490。模拟考应采用区间并显式标注不确定。[不确定]",
+  "official_guidance": "官方规则与建议：全部数学题均可使用计算器（内置 Desmos 或获准自带计算器），并提供公式表；可在同一模块内标记题目、自由跳题与更改答案，但进入 Module 2 后不能返回 Module 1；答错不扣分，因此不要留空；SPR 答案可用整数、小数或分数，多解只需填一个，带分数须化为假分数；模块内题目顺序与呈现形式会随考生不同而变化。",
+  "strategy_evidence": "有证据支持的策略：（1）优先保证简单题与基础题正确率——TD SAT 实验显示阅读写作中简单题单题扣分更重，数学错题组合的扣分也非线性且多数情况下重于简单加总；（2）Module 1 决定能否进入困难模块，而高分通常需要困难模块，因此不要为难题牺牲基础题；（3）善用 Desmos 图形法快速求交点、解方程与二次函数；（4）做完先标记再回头，避免卡题。证据主要来自备考机构对 Bluebook 模考的重复实验，College Board 未公开路由与计分算法。[不确定]",
+  "common_traps": "SPR 常见失误：把带分数写成 3 1/2（应写 7/2 或 3.5）；长小数位数不足；多解只写对其中一个却漏写单位；求 x 却答 2x、把分钟写成小时等答非所问。流程性失误：过度纠结难题导致会做的题没时间；误以为进入简单模块更划算（分数上限受限）；把不计分的预测题当成必得分而过度耗时；进入 Module 2 后仍试图回看 Module 1。",
+  "pacing_rule": "每模块 22 题 / 35 分钟，约 1 分 35 秒一题；建议两遍法：第一遍快速完成所有会做的题（含 SPR，务必填答），把卡住的题标记后跳过；第二遍回头攻难题，绝不因单题耗尽模块时间。Module 1 要稳字当头，把简单题和中等题的正确率放在首位。",
+  "uncertainty": "①官方仅公布每模块 20 计分题+2 预测题，未固定选择题/SPR 的逐模块数量（33/11 为第三方统计）；②各领域题数随考卷在官方百分比附近浮动；③预测题位置每套卷不同，无法识别；④单题分值与多题扣分非线性，来自单一 Practice 7 的推算不能推广；⑤路由阈值、难度档占比与分数上限从未由 College Board 公布，各类机构说法互相冲突；⑥个别中文文章存在明显事实错误（如称数学 Module 1 有 35 题、新增开放式建构反应题、新增子分数等），可信度低；⑦自 2023 年机考以来 College Board 未发布任何一套真题的官方 curve。",
+  "mock_exam_implication": "第二次 SAT Monday 模拟考应复刻：数学 2 模块 × 22 题 × 35 分钟，共 44 题，其中 40 道计分、4 道隐藏预测题（随机混入且不计分）；题型按约 33 道选择题+11 道 SPR 配置；四大领域按 35%/35%/15%/15% 配额；全程开放 Desmos 计算器与公式表；按 Module 1 表现做模块级自适应路由（模拟阈值建议设 ≈70% 正确率或错 ≤5 题，并在报告中声明为假设）；评分不要采用简单线性扣分，应体现错题组合的非线性；若设置简单模块分数上限，采用区间 650–700 并标注[不确定]。",
+  "uncertain": [
+    "item_count",
+    "difficulty_band",
+    "scoring_treatment",
+    "score_range",
+    "easy_route_cap",
+    "strategy_evidence"
+  ]
+}

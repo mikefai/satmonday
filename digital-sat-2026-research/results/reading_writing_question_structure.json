@@ -1,0 +1,35 @@
+{
+  "source_authority": "以大学理事会（College Board）官方SAT Suite的阅读与写作页面与内容领域（Content Domains）页面为主要依据；题型频次统计取自PrepScholar对6套官方数字SAT模考的逐题统计（2024年8月更新）；并参考Magoosh与Princeton Review的现行说明。官方资料用于领域、技能、短文形式与字数；频次数据为非官方统计。",
+  "source_url": [
+    "https://satsuite.collegeboard.org/sat/whats-on-the-test/reading-writing",
+    "https://satsuite.collegeboard.org/practice/content-domains",
+    "https://satsuite.collegeboard.org/sat/whats-on-the-test/structure",
+    "https://collegereadiness.collegeboard.org/PSAT-nmsqt-PSAT-10/inside-the-test/reading",
+    "https://blog.prepscholar.com/whats-actually-tested-on-sat-reading-skills",
+    "https://blog.prepscholar.com/breakdown-of-every-question-type-in-sat-reading-by-percentage",
+    "https://www.princetonreview.com/college/sat-sections",
+    "https://sat.magoosh.com/digital-sat"
+  ],
+  "updated_date": "大学理事会页面为2026年现行版本；PrepScholar题型频次统计2024年8月12/16日更新；Magoosh与Princeton Review为2025–2026年现行说明。",
+  "section_module": "适用于阅读与写作部分（Reading and Writing）的两个模块（模块1与模块2，各27题）。官方明确：每个模块都包含全部四个内容领域的题目，且相似技能的题目成组出现、按由易到难排列。",
+  "question_type": "共四大领域、11种具体题型。①信息与观点（Information and Ideas）：文本证据（Command of Evidence textual）、数量证据（Command of Evidence quantitative）、中心思想与细节（Central Ideas and Details）、推断（Inferences）；②技巧与结构（Craft and Structure）：语境词汇（Words in Context）、文本结构与目的（Text Structure and Purpose）、跨文本联系（Cross-Text Connections）；③观点表达（Expression of Ideas）：过渡词（Transitions）、修辞综合（Rhetorical Synthesis）；④标准英语惯例（Standard English Conventions）：边界（Boundaries）、形式、结构与语义（Form, Structure, and Sense）。全部为四选一选择题。",
+  "item_count": "阅读与写作部分共54题（每模块27题）。官方成绩报告按领域给出近似题量与占比（例如12–14题约占该部分26%的示例），但每套试卷各领域题量并不固定。PrepScholar基于6套官方模考的平均每题型题数为：语境词汇约10.6题（19.6%）、形式/结构/语义约7.8题（14.4%）、过渡词约5.6题（10.4%）、修辞综合约5.6题（10.4%）、边界约5.6题（10.4%）、中心思想与细节约4.6题（8.5%）、文本证据约4题（7.4%）、数量证据约3.6题（6.7%）、推断约3.6题（6.6%）、文本结构与目的约2.2题（3.7%）、跨文本联系约1题（1.9%）。这些是样本平均值而非官方固定配额，随考次浮动[不确定]。按领域汇总，语法类（边界+形式/结构/语义）约占四分之一，语境词汇约占五分之一。",
+  "timing": "阅读与写作部分共64分钟，分为两个各32分钟的模块，每模块27题；官方PSAT页面给出约1分11秒（约71秒）/题。题目按技能分组并由易到难排列，模块内可前后浏览、修改答案。",
+  "difficulty_band": "官方说明：相似技能题目成组并按由易到难排列，帮助考生分配时间；模块1为易、中、难题目的混合，模块2依据模块1表现变为较难或较易（部分级自适应）。大学理事会未公布易/中/难在单题层面的判定标准、各难度题量占比或路由阈值，因此各题型在不同难度模块中的分布无法从官方确定[不确定]。",
+  "scoring_treatment": "阅读与写作54题全部为选择题，答错不扣分、留空不得分。模块1既计分又决定模块2难度路由。Test Prep Toolkit称每个模块含2道不计分预测题（考生无法识别），但大学理事会官方结构页未确认该数字[不确定]。计分采用项目反应理论并结合题目难度与等值处理，官方公开的计分细节有限[不确定]。",
+  "score_range": "阅读与写作单科量表分200–800，以10分为增量；总分（与数学相加）为400–1600。官方另给分数区间（Score Range）反映重考波动。2027年春季起新增科学实践与基础分数（65–95），不计入总分、不寄送大学。",
+  "easy_route_cap": "非官方估计：若阅读与写作被路由到较易模块2，该单科上限大约在660–700分（Magoosh，2026年6月），因此冲击750+通常需要先进入较难模块2。大学理事会从未公布官方上限，且等值会造成考次间浮动[不确定]。",
+  "official_guidance": "官方说明：阅读与写作给出简短短文（或短文对），每篇/每组短文后跟一道选择题；短文长度25–150词；题材涵盖文学、历史/社会科学、人文与科学；部分题目配信息图表（表格、柱状图、折线图）；四个领域为信息与观点、技巧与结构、观点表达、标准英语惯例，每个模块都覆盖四个领域；相似技能题目成组并由易到难排列，以帮助考生分配时间；题目考查技能而非背景知识，答案应基于文中信息。",
+  "strategy_evidence": "PrepScholar基于官方模考统计给出的建议：优先攻克语境词汇（约占该部分五分之一、最高频题型）；图表类的数量证据题与跨文本联系题出现频率最低，不宜投入过多时间（冲刺750+者仍需覆盖）；语法类（边界+形式/结构/语义）合计约占四分之一，需系统掌握规则；所有答案必须能在原文找到依据，不以背景知识代替文本证据；善用排除法，因只有一个完全正确选项；不会时猜测优于留空。官方强调考查阅读与推理技能，因此应训练定位、解释、评估与整合信息的能力。以上频次与策略为备考机构经验性结论而非官方规定[不确定]。",
+  "common_traps": "常见陷阱：语境词汇题只看常见释义、忽略该词在文中的具体含义与褒贬；推断题把“看似合理”当成“文中可证”；跨文本联系题混淆两位作者立场；数量证据题读错图表坐标或单位；修辞综合题纳入笔记中无关信息；标准英语惯例题混淆句子边界（句号、逗号、分号）与词形/结构/语义规则；误用背景知识替代文本证据；在低频题型（跨文本联系、数量证据）上耗费过多时间。",
+  "pacing_rule": "约71秒/题；利用“同技能成组、由易到难”的编排，先稳拿组内简单题，遇到卡顿标记后继续，不在单题超时；语篇题先读题干再定位短文证据，控制阅读时间；语法与过渡词题应快速套用规则，为推断与证据题留出时间；两个模块各32分钟独立计时。",
+  "uncertainty": "官方从未公布每种题型或每个领域的固定题量，仅给出近似占比示例，PrepScholar的频次为6套官方模考的样本均值，随考次与模块难度变化；“每题约71秒”是按官方总时间除以题量的平均值，并非官方硬性节奏；每模块2道不计分预测题的说法未获官方结构页确认；较易模块2的分数上限为非官方估计；不同来源对“文本证据”是否细分文本/数量两种存在口径差异（官方内容领域页仅列“Command of Evidence”一项）。",
+  "mock_exam_implication": "第二次SAT Monday模拟考的阅读与写作部分应：每模块27题、32分钟，覆盖全部四大领域与11种题型；按官方样本频率配置题量（语境词汇最多约10–11题、语法两型合计约13题、跨文本联系与数量证据各约1–4题），并在报告中说明题量为近似值；短文长度控制在25–150词，题材覆盖文学、历史/社科、人文与科学，包含若干带表格/柱状图/折线图的题目与跨文本短文对；模块内按技能分组并由易到难排列；实现模块1表现决定模块2难度的自适应路由；评分给出领域级正确率与近似题量，助力诊断；对易路径分数上限在报告中标注为模拟估计。",
+  "uncertain": [
+    "item_count",
+    "difficulty_band",
+    "scoring_treatment",
+    "easy_route_cap",
+    "strategy_evidence"
+  ]
+}

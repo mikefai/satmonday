@@ -1,0 +1,46 @@
+topic: "2026 Digital SAT question structure, section/module format, question types, difficulty distribution, scoring, and evidence-based strategies for answering questions correctly"
+created: 2026-12-01
+time_range: "2025–2026 only"
+
+items:
+  - id: 1
+    name: "Digital SAT 2026 architecture"
+    description: "Sections, modules, timing, adaptive routing, and break structure."
+  - id: 2
+    name: "Reading & Writing question structure"
+    description: "Question types, passage formats, task demands, and item counts by domain and skill."
+  - id: 3
+    name: "Math question structure"
+    description: "Multiple choice and student-produced responses, calculator use, domains, and item counts."
+  - id: 4
+    name: "Difficulty distribution and adaptive tiers"
+    description: "What Module 1 performance changes, how the harder/easier Module 2 differs, and how difficulty is described."
+  - id: 5
+    name: "Scoring"
+    description: "Raw-to-scaled scoring, module weighting, the easier-route cap, and score reporting."
+  - id: 6
+    name: "Evidence-based answer strategies"
+    description: "Question-type-specific tactics supported by official guidance or credible test-prep research."
+  - id: 7
+    name: "Common traps and time management"
+    description: "Distractor patterns, guessing and elimination tactics, pacing rules, and cognitive pitfalls."
+  - id: 8
+    name: "Implications for a second SAT Monday mock exam"
+    description: "Concrete design decisions for a new practice exam in the existing simulator."
+
+supplemental_items:
+  - "Pretest / equating items: unmarked, unscored items embedded in every module"
+  - "Reading & Writing sub-taxonomy beneath the four domains"
+  - "Passage characteristics and one-question-per-passage structure"
+  - "Math domain counts and distributed grid-in items"
+  - "Question ordering: R&W within-type difficulty order and Math rough difficulty order"
+  - "Bluebook tools and navigation constraints"
+  - "Bluebook practice-test version evolution, especially Practice 11 in 2026"
+  - "2025–2026 administration and score-reporting changes"
+  - "Third-party route-threshold estimates, clearly marked unofficial"
+  - "Score equating and why raw-to-scaled conversion is not fixed"
+
+execution:
+  batch_size: 4
+  items_per_agent: 2
+  output_dir: "./results"

@@ -180,7 +180,7 @@ async function boot() {
   });
 
   const results = new ResultsView({ root: byId("results-view"), renderer, announce });
-  const printBuilder = new PrintBuilder({ renderer });
+  const printBuilder = new PrintBuilder({ renderer, banks: BANKS });
 
   controller = new ExamController({
     store,

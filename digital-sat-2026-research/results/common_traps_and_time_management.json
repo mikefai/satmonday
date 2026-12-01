@@ -1,0 +1,154 @@
+{
+  "source_authority": "推理链来源分为三层：官方规则（College Board 结构页、Bluebook 说明、Khan Academy 官方合作课程）确定'什么是真规则'；主流备考机构（Princeton Review、Magoosh、UWorld）提供可操作战术与节奏建议；独立实验（TD SAT 对 Bluebook Practice 7 的逐题推算）用于说明计分非线性，但只代表单套卷，按非官方处理。",
+  "source_url": [
+    "https://satsuite.collegeboard.org/sat/whats-on-the-test/structure",
+    "https://www.princetonreview.com/college-advice/3-sat-tips",
+    "https://www.princetonreview.com/college-advice/is-the-dsat-harder",
+    "https://www.khanacademy.org/test-prep/sat-reading-and-writing/x0d47bcec73eb6c4b:advanced-expression-of-ideas-and-standard-english-conventions/x0d47bcec73eb6c4b:rhetorical-synthesis-3/a/rhetorical-synthesis-top-tips",
+    "https://magoosh.com/sat/sat-score-calculator/",
+    "https://sat.magoosh.com/digital-sat",
+    "https://collegeprep.uworld.com/sat/test-format-and-sections/",
+    "https://www.edisonos.com/blog/desmos-online-graphing-calculator"
+  ],
+  "updated_date": "College Board 结构页为 2026 年现行版本；Princeton Review 策略文与 Magoosh 计分说明为 2025–2026 现行版本（Magoosh 2026-06 更新）；UWorld 格式说明 2025-11-21；EdisonOS Desmos 指南 2026-09-16。",
+  "section_module": "陷阱与节奏规则同时适用于 Reading and Writing（M1/M2，各 27 题/32 分钟）与 Math（M1/M2，各 22 题/35 分钟）；两条'结构性'陷阱——不可跨 module 回看、路由只发生一次——对四个模块一律成立。",
+  "question_type": "结构性陷阱（全题型通用）：跨模块回看、逐题自适应误解、预测题识别、猜测惩罚误解。题型级陷阱：R&W 的 Words in Context（常见义陷阱）、Inferences（过度推断）、Command of Evidence 定量（读错图表）、Cross-Text Connections（作者立场混淆）、Rhetorical Synthesis（语法正确但未达成目标）、Transitions（只看词义不看逻辑关系）、Standard English Conventions（句子边界误判）；Math 的 SPR（带分数未化假分数、位数不足、答非所问）与 Desmos（括号、度/弧度、窗口）。",
+  "item_count": "计算节奏所需的题量为：R&W 每模块 27 题、Math 每模块 22 题；官方结构页确认 R&W 共 54 题、Math 共 44 题、全卷 98 题。每模块约 2 道不计分预测题（UWorld，2025-11，非官方确认），它不改变做题节奏，但改变'哪些题值得投入'的心理判断——由于无法识别，必须一律作答。",
+  "timing": "R&W 64 分钟（2×32），约 71 秒/题；Math 70 分钟（2×35），约 95 秒/题；两科之间 10 分钟休息；模块之间无休息。官方原文：'You have 64 minutes to complete the Reading and Writing section and 70 minutes to complete the Math section, for a total of 2 hours and 14 minutes.' Princeton Review 指出 Math 每题时间比纸考更宽裕，R&W 相对更紧，因此 R&W 的超时成本更高。",
+  "difficulty_band": "陷阱与难度带的关系有两层：①题目统计难度来自大样本，而 Princeton Review 明确提醒'你不是大多数考生'——个人难度顺序与统计难度不一致，按统计难度分配时间会浪费自己的强项；②模块2难度由模块1表现决定，且只决定一次，因此模块1'稳住中等题'的收益高于在模块1压轴上搏高分。大学理事会未公布难度分档标准与路由阈值，任何'错几题进哪种模块'的说法都是估算[不确定]。",
+  "scoring_treatment": "答错不扣分、留空与答错同得 0 分，因此'猜'的期望值严格优于'留空'，这是所有猜测类战术的合法性基础（官方规则，Princeton Review 亦据此建议 always guess）。计分非线性的说法（简单题单题扣分更重、多题组合扣分重于简单加总）来自 TD SAT 对 Practice 7 的推算，仅适用于单套卷[不确定]，但方向性结论（'简单题不能错'）与官方'题型分组由易到难'的编排一致。",
+  "score_range": "单科 200–800、总分 400–1600、10 分为增量。对陷阱分析的意义：由于单题影响约 10–30 分（第三方估算），'为一个压轴题耗掉 3 道简单题的时间'在数学上几乎总是亏本交易。",
+  "easy_route_cap": "进入较易模块2会压低单科上限（Magoosh 估算 660–700，新东方估算 650 或总分 1490，TD SAT 实测单套卷 570–600，来源冲突严重）[不确定]。这构成一条元级陷阱：把'进简单模块更保险'当作策略，实际上是用上限换稳定，对目标 1450+ 的考生是负期望。College Board 从未公布该上限。",
+  "official_guidance": [
+    "College Board：模块1为易/中/难广泛混合；根据模块1表现，模块2会变难或变易。",
+    "College Board：R&W 题目按技能分组，组内由易到难，目的是帮助考生分配时间。",
+    "College Board / Bluebook：答错不扣分；模块内可自由跳题、标记、修改答案，但进入模块2后不能返回模块1。",
+    "College Board：数学全程允许使用计算器，并提供屏幕公式表。",
+    "官方由此推出的两条硬规则：①每题都答，绝不留空；②模块1的检查必须当场做完。"
+  ],
+  "strategy_evidence": [
+    {
+      "tactic": "排除后必猜（Process of Elimination → always guess）",
+      "detail": "4 个选项中排除 1 个，命中率从 1/4 升到 1/3；Princeton Review 举例：9 题各排除 1 项后全猜，统计上净得 3 个原始分。由于无倒扣分，猜的期望值恒为正。",
+      "evidence": "Princeton Review 40 年方法论 + 官方'无猜测惩罚'规则",
+      "source": "https://www.princetonreview.com/college-advice/3-sat-tips"
+    },
+    {
+      "tactic": "个人难度顺序优先于统计难度（Personal Order of Difficulty）",
+      "detail": "得分只看答对题数，不看完成题数。在自己判定为易/中档的题上放慢，确保拿分；对判定为硬的题果断标记、猜、跳过。",
+      "evidence": "Princeton Review 明确区分统计难度与个人难度；与官方'分组由易到难'的编排相容",
+      "source": "https://www.princetonreview.com/college-advice/3-sat-tips"
+    },
+    {
+      "tactic": "两遍法（Math 尤其有效）",
+      "detail": "第一遍扫完全部会做的题（含 SPR 必须填答），把卡住的标记；第二遍回攻。95 秒/题的预算按'平均'而非'每题'理解，简单题 40 秒、难题 3 分钟是允许的，只要总量守恒。",
+      "evidence": "官方模块内可跳转+标记；Princeton Review 与 Magoosh 均建议先标记后回头",
+      "source": "https://www.princetonreview.com/college-advice/is-the-dsat-harder"
+    },
+    {
+      "tactic": "Rhetorical Synthesis 两遍排除（严格核对目标）",
+      "detail": "所有选项语法都正确，因此不可用'通顺度'判断。第一遍筛'是否达成目标'（目标含两部分时必须两部分都满足），第二遍筛'是否忠实于笔记'。先简化目标再比对，可显著缩短时间。",
+      "evidence": "Khan Academy（College Board 官方合作）题型专属主策略",
+      "source": "https://www.khanacademy.org/test-prep/sat-reading-and-writing/x0d47bcec73eb6c4b:advanced-expression-of-ideas-and-standard-english-conventions/x0d47bcec73eb6c4b:rhetorical-synthesis-3/a/rhetorical-synthesis-top-tips"
+    },
+    {
+      "tactic": "Desmos 适用性判断（画图是省时还是添乱）",
+      "detail": "优先作图：方程组交点、不等式区域、二次函数顶点/零点、函数求值、回归、均值/中位数。优先手算：简单一次方程、平行/垂直线斜率关系、等价表达式化简、多数几何、困难模块的代数变形。规则是'先预测再作图，作图后代回验证'。",
+      "evidence": "EdisonOS 2026 指南（单机构来源，未经官方逐条确认）；与 Princeton Review'善用工具'一致",
+      "source": "https://www.edisonos.com/blog/desmos-online-graphing-calculator"
+    },
+    {
+      "tactic": "模块1'稳'策略",
+      "detail": "模块1决定模块2难度且不可撤销，因此模块1的时间分配应偏向'确保中等题正确'而非'攻克压轴'。第三方给出的参考线互相冲突（新东方：Math 15–16/22、R&W 18–20/27；TD SAT：Math 错 ≤5、R&W 错 ≤4）[不确定]，但共同结论是'模块1不能有大片失误'。",
+      "evidence": "机构模考实验，非官方规则",
+      "source": "https://magoosh.com/sat/sat-score-calculator/"
+    }
+  ],
+  "common_traps": [
+    {
+      "trap": "试图在模块2回看模块1",
+      "why": "Bluebook 进入模块2后模块1已锁定，返回入口消失。",
+      "fix": "把模块1的检查当场做完（预留最后 2–3 分钟扫一遍标记题），把'我还想回去改'的念头当作错误信号。"
+    },
+    {
+      "trap": "以为系统逐题自适应",
+      "why": "自适应只发生在模块之间一次；模块内题目顺序已固定，答对一题不会让下一题变难。",
+      "fix": "不要把'刚答对一题'理解为'后面会更难'；模块内按个人难度顺序自由跳题。"
+    },
+    {
+      "trap": "留空以求稳妥",
+      "why": "留空与答错同得 0 分，留空严格劣于猜测。",
+      "fix": "模块结束前必须扫完全部未答题，至少随机填答。"
+    },
+    {
+      "trap": "把'进简单模块更保险'当策略",
+      "why": "较易模块2压低单科上限，对高分目标是负期望。",
+      "fix": "目标 1450+ 时，模块1应以进入困难模块为隐含目标，优先保证中等题正确率。"
+    },
+    {
+      "trap": "在统计难题上超时（>2 分钟仍不放手）",
+      "why": "单题分值相同，超时直接挤占后段题目时间；数学错误扣分非线性，简单题失分更贵。",
+      "fix": "硬性止损：数学 120 秒、R&W 90 秒仍未拿下，立即标记、猜、前进。"
+    },
+    {
+      "trap": "Rhetorical Synthesis 被'语法正确、听起来通顺'的选项吸引",
+      "why": "该题型所有选项语法都正确，区分维度只有'是否达成目标'和'是否忠实笔记'。",
+      "fix": "先圈出目标动词与限定条件，逐项核对两部分是否都满足。"
+    },
+    {
+      "trap": "Words in Context 用词的常见义作答",
+      "why": "题目考的是该词在此句中的具体含义，常见义往往正是干扰项。",
+      "fix": "把每个选项代回原句朗读，只保留语义与语气都成立的选项。"
+    },
+    {
+      "trap": "Inferences 选'正确但文中无据'的选项",
+      "why": "推断题要求'必须为真'，而非'可能合理'。",
+      "fix": "对每个候选问一句'文中哪句话保证它成立？'答不出即排除。"
+    },
+    {
+      "trap": "Command of Evidence 定量题读错图表（坐标轴、单位、年份）",
+      "why": "图表题的四个选项常对应四种不同的错误读法。",
+      "fix": "先用一句话描述图表（'X 随 Y 上升而下降，2019 年后持平'），再回到选项比对。"
+    },
+    {
+      "trap": "Standard English Conventions 只看句子通顺，不查句子边界",
+      "why": "逗号粘连、分号与冒号的误用读起来都'挺顺'。",
+      "fix": "先定位主谓结构，再判断边界是否合法（独立分句必须由句号、分号或并列连词连接）。"
+    },
+    {
+      "trap": "SPR 输入格式失误：写 3 1/2、位数不足、答非所问",
+      "why": "带分数不被接受；长小数需填满；多解题只填一个即可，但求 x 不能答 2x。",
+      "fix": "统一改写为假分数或小数；填答后回读题干'求的是什么'。"
+    },
+    {
+      "trap": "Desmos 误用：漏括号、乘号与 x 混淆、度/弧度模式错误、窗口未调整",
+      "why": "工具错误会产出'看起来合理'的错误答案，比不会更危险。",
+      "fix": "先手算预测关键点，作图只用于验证；对不上就检查括号与角度模式。"
+    },
+    {
+      "trap": "把 2 道不计分预测题当作必得分而反复纠缠",
+      "why": "预测题无法识别、不计分；在一道无法识别的题上超时的期望收益为零甚至为负。",
+      "fix": "一律按普通题对待：能做就做，超时就猜，不做特殊投入。"
+    },
+    {
+      "trap": "轻信非官方'题型巨变'传言",
+      "why": "如'数学新增 15% 开放式建构反应题'与官方'除 grid-in 外均为选择题'矛盾。",
+      "fix": "只以 College Board 结构页为准；模拟器与备考计划不为传言调整。"
+    }
+  ],
+  "pacing_rule": "R&W 71 秒/题、Math 95 秒/题，按'平均预算'而非'每题定额'执行。单题止损线：R&W 90 秒、Math 120 秒。模块结构建议：前 60% 时间完成全部有把握的题 → 中 30% 攻标记题 → 最后 10% 扫空题与复查。模块1额外规则：最后 2–3 分钟强制复查标记题（因为不可返回）；模块2额外规则：若是困难模块，接受'做不完'，优先保证会做的全对。R&W 每模块 32 分钟偏紧，阅读类题目应限制在 60–75 秒内完成首读+定位。两科之间 10 分钟休息必须真正离屏休息，不做题、不回看。",
+  "uncertainty": "①所有'错几题进哪种模块'的阈值都是机构估算且互相冲突（70%–80%、错 ≤4 与错 ≤2–3），College Board 从未公布路由算法；②较易模块上限从 570 到 1490 说法不一，模拟器应采用区间并标注；③'简单题扣分更重'来自 Practice 7 单套卷推算，不能当作通例；④Desmos 适用性清单为单一机构来源；⑤Rhetorical Synthesis 的具体步骤（两遍排除、简化目标）来自 Khan Academy 官方合作内容，但 College Board 不发布逐题解题法，属官方背书的教学法而非考试规则。",
+  "mock_exam_implication": "第二次 SAT Monday 模拟考应在'训练陷阱识别'上做三件事：①在结果页按题型给出'你踩了哪个陷阱'的标注（如 Inferences 选了无据项、SPR 格式错误），而不是只标对错；②提供单题耗时记录与'超时题'清单（R&W >90 秒、Math >120 秒），让学生看见自己在哪类题上失血；③模块1结束页强行插入不可跳过的 15 秒提示，明确'模块1已锁定、无法返回'，把结构约束变成肌肉记忆训练。节奏训练上，应在界面显示模块内'每题平均剩余时间'而非仅总倒计时，并在模块2为困难模块时给出'做不完是正常的，优先保证会做的全对'的文案。预测题按官方口径处理：随机混入、可作答、不计分、不参与路由，且不向学生提示。",
+  "pretest_items": "每模块约 2 道不计分预测题（UWorld 2025-11；College Board 未在结构页确认）。陷阱层面要点：预测题不可识别，因此'哪道题值得多花时间'的判断不能依赖题目身份，只能依赖自己的把握程度；在模拟器中植入预测题时，若在结果页暴露其身份，会破坏这一训练目标，应在交卷后才允许在解析中标注。",
+  "sub_question_types": "与陷阱一一对应的子题型清单：Words in Context、Text Structure and Purpose、Cross-Text Connections、Central Ideas and Details、Inferences、Command of Evidence（文字）、Command of Evidence（定量）、Rhetorical Synthesis、Transitions、Boundaries、Form/Structure/Sense；Math 侧按 Algebra、Advanced Math、Problem-Solving and Data Analysis、Geometry and Trigonometry 划分，并提供 MCQ / SPR 的输入格式陷阱。模拟器的错题分类应至少落在这一粒度，否则'陷阱统计'没有可操作性。",
+  "passage_structure": "R&W 每题配 25–150 词短文或文对。对节奏的含义：短文意味着'没有跳读空间'，首读即需完成定位；因此 R&W 的超时几乎全部来自'返读'，训练目标应是'首读抓主旨与结构，一次定位'。带图表的 Command of Evidence 与跨文本短文对是耗时最高的两类，应允许这两类用满 90 秒，从 Words in Context 与 Conventions 的富余时间里调剂。",
+  "question_ordering": "R&W：技能分组、组内由易到难（官方）；Math：整体大致由易到难（Princeton Review 称 rough order of difficulty）。陷阱含义：组内由易到难意味着'一道题卡住'通常预示后面同组还有更难的，此时跳组的收益高于死磕；Math 的'大致'意味着压轴位置附近也可能夹着简单题，不应默认后半段全难而放弃。",
+  "tool_rules": "Bluebook 工具与陷阱直接相关：高亮与批注（R&W 定位用）、答案排除器（对应'排除后必猜'战术）、Mark for Review（对应两遍法）、Desmos 计算器（Math 全程可用）、屏幕参考公式表、草稿纸。导航限制：模块内自由跳转，跨模块不可回看。模拟器若未实现'排除器 + 标记 + 跨模块锁定'三件套，就无法训练对应的三条战术。",
+  "practice_test_version": "选材影响陷阱训练的有效性：2025-02 下架 Practice 1–3、上架 7–10；2026-02 新增 Practice 11（主要取自 2025 实考真题，难度最接近实战）。旧卷（1–3）难度结构与现行考试偏差较大，用其训练节奏会产生误导。建议 2026 年备考以 Practice 7–11 为主，模考节奏训练优先用 11。来源：澜大新橙（2026-02-10，第三方整理）。",
+  "route_threshold_status": "College Board 只说明'表现好则模块2更难'，未给出任何数值阈值。所有具体门槛（≥80% / <60%、错 ≤4 / 错 ≤5）均为第三方估算，且彼此矛盾。模拟器可以据此设定一个可调参数（默认约 70% 正确率），但必须在结果页标注'路由阈值为模拟设定，非官方规则'，否则学生会把估算当事实记住。",
+  "uncertain": [
+    "easy_route_cap",
+    "difficulty_band",
+    "strategy_evidence"
+  ]
+}

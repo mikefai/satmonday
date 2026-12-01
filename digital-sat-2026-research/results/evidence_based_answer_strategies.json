@@ -1,0 +1,129 @@
+{
+  "source_authority": "混合来源：College Board / Bluebook 官方（结构与规则）；Khan Academy（College Board 官方合作方，题型策略）；Princeton Review、Magoosh、UWorld、EdisonOS（主流备考机构，循证策略）；中文备考机构（新东方在线、澜大新橙，用于 2025–2026 动态，可信度较低，需交叉验证）。",
+  "source_url": [
+    "https://satsuite.collegeboard.org/sat/whats-on-the-test/structure",
+    "https://satsuite.collegeboard.org/sat/whats-on-the-test/reading-writing",
+    "https://about.collegeboard.org/bluebook",
+    "https://www.khanacademy.org/test-prep/sat-reading-and-writing/x0d47bcec73eb6c4b:advanced-expression-of-ideas-and-standard-english-conventions/x0d47bcec73eb6c4b:rhetorical-synthesis-3/a/rhetorical-synthesis-top-tips",
+    "https://www.khanacademy.org/test-prep/sat-reading-and-writing/x0d47bcec73eb6c4b:advanced-expression-of-ideas-and-standard-english-conventions/x0d47bcec73eb6c4b:rhetorical-synthesis-3/a/rhetorical-synthesis-lesson",
+    "https://www.princetonreview.com/college-advice/3-sat-tips",
+    "https://www.princetonreview.com/college-advice/is-the-dsat-harder",
+    "https://magoosh.com/sat/sat-score-calculator/",
+    "https://sat.magoosh.com/digital-sat",
+    "https://collegeprep.uworld.com/sat/test-format-and-sections/",
+    "https://www.edisonos.com/blog/desmos-online-graphing-calculator"
+  ],
+  "updated_date": "2025-10-09 至 2026-09-16；核心来源集中于 2025–2026（Princeton Review 3 Tips 未标日期但内容为数字 SAT 时代；Khan Academy 为持续维护的官方合作内容）。",
+  "section_module": "适用于 Reading and Writing（Module 1/2，各 27 题/32 分钟）与 Math（Module 1/2，各 22 题/35 分钟）两个 section 的四个 module；策略在两 section 通用部分与题型专属部分分别给出。",
+  "question_type": [
+    "R&W / Information and Ideas：Central Ideas and Details、Inferences、Command of Evidence（文字证据与图表 quantitative evidence）",
+    "R&W / Craft and Structure：Words in Context、Text Structure and Purpose、Cross-Text Connections",
+    "R&W / Expression of Ideas：Rhetorical Synthesis、Transitions",
+    "R&W / Standard English Conventions：Boundaries、Sentence Structure、Usage",
+    "Math / Algebra、Advanced Math、Problem-Solving and Data Analysis、Geometry and Trigonometry",
+    "Math 题型形式：Multiple Choice 与 Student-Produced Response（grid-in）"
+  ],
+  "item_count": "R&W 共 54 题（2×27，其中每 module 约 25 道计分题 + 2 道不计分预测题）；Math 共 44 题（2×22，其中每 module 约 20 道计分题 + 2 道不计分预测题）；全卷 98 题。",
+  "timing": "R&W 64 分钟（约 71 秒/题），Math 70 分钟（约 95 秒/题），总测试 134 分钟 + 10 分钟休息。Princeton Review：Math 每题时间比纸考更充裕，R&W 每题时间略紧。",
+  "difficulty_band": "【部分不确定】官方明确：R&W 同类题型内按从易到难排列；Math 整体按 rough order of difficulty 排列。Module 1 混合易/中/难题；Module 2 难度由 Module 1 表现决定（表现好→易题更少、难题更多；表现差则相反）。Princeton Review 强调'个人难度顺序'与统计难度不同：应放慢做自己认为易/中档的题以多拿分，难题果断猜。第三方估计的路由门槛（正确率≥80% 进 Hard、<60% 进 Easy）与 Easy 路线分数上限均非官方公布，仅供策略参考。",
+  "scoring_treatment": "每题答对得 1 原始分；答错不扣分（无猜测惩罚），空白与答错同得 0 分——因此必须每题都作答。每 module 含约 2 道不计分预测题（无标记、无法识别），仍须认真作答。Module 1 表现还决定 Module 2 难度路由，间接影响分数。",
+  "score_range": "R&W 与 Math 各 200–800，总分 400–1600；无倒扣分。原始分到量尺分的转换随考次等值（equating）微调，计算器结果仅为估算。",
+  "easy_route_cap": "【不确定，第三方估计】Magoosh（2026-06）：进入较易 Module 2 时该 section 量尺分上限约 660–700/800。新东方在线（2025-10）：Easy 路线总分天花板约 1490，Module 1 正确率≥80% 触发 Hard、<60% 锁 Easy。College Board 未公布确切阈值或上限，不可作为官方规则写入模拟器。",
+  "official_guidance": [
+    "College Board：每个 section 的 Module 1 为易/中/难题混合，Module 2 难度依 Module 1 表现调整；最终分数同时取决于答对题数与所获 Module 2 难度。",
+    "College Board：R&W 短文 25–150 词，题材覆盖文学、历史/社科、人文、科学；同类技能题目分组并按从易到难排列。",
+    "College Board / Bluebook：数学全程可使用计算器，Bluebook 内置 Desmos 图像计算器；官方鼓励考前用内置计算器练习。",
+    "官方规则推论（Magoosh 转述）：答错不扣分，绝不留空；先排除再猜测，标记后继续。"
+  ],
+  "strategy_evidence": [
+    {
+      "question_type": "通用：Process of Elimination（排除法）",
+      "tactic": "先找确定错误的选项而非纠结正确答案；每题 4 个选项，排除 1 个即把猜测命中率从 1/4 提到 1/3。Princeton Review 举例：9 题各排除 1 项后全猜，统计上可多得 3 个原始分。",
+      "evidence": "Princeton Review 40 年备考方法论；与'无猜测惩罚'官方规则一致。",
+      "source": "https://www.princetonreview.com/college-advice/3-sat-tips"
+    },
+    {
+      "question_type": "通用：Personal Order of Difficulty（个人难度顺序）",
+      "tactic": "不盲从题目统计难度：在自己认为易/中档的题上放慢以确保正确率，难题果断猜测并跳过；得分只看答对题数，不看完成题数。",
+      "evidence": "Princeton Review 明确区分统计难度与个人难度；与 R&W 按题型分组、Math 大致按难度排序的结构一致。",
+      "source": "https://www.princetonreview.com/college-advice/3-sat-tips"
+    },
+    {
+      "question_type": "R&W / Rhetorical Synthesis（修辞综合）",
+      "tactic": "① 严格核对目标：若目标含两部分（如'描述某具体内容并给不懂该主题的人背景'），正确选项必须同时满足两部分，否则排除；② 忽略语法与措辞，所有选项都语法正确，只看信息内容；③ 简化目标（如把'强调 X 与 Y 的差异'简化为'差异'）先快速筛掉不符项；④ 两遍排除法：第一遍筛'是否达成目标'，第二遍筛'是否准确反映笔记信息'；⑤ 跳过固定提问句，只读目标本身。",
+      "evidence": "Khan Academy（College Board 官方合作）题型专属主策略与 top tips，含样例逐项解析。",
+      "source": "https://www.khanacademy.org/test-prep/sat-reading-and-writing/x0d47bcec73eb6c4b:advanced-expression-of-ideas-and-standard-english-conventions/x0d47bcec73eb6c4b:rhetorical-synthesis-3/a/rhetorical-synthesis-top-tips"
+    },
+    {
+      "question_type": "R&W / 通用阅读策略",
+      "tactic": "① 去细节：把文本压缩为骨架，书名、人名等细节通常不帮助答题；② 遇到生词不停留，靠上下文猜大意、抓主旨；③ 专业术语/拉丁学名缩写成缩写（如 Dermochelys coriacea→D.C.），考试绝不会考术语定义；④ 排除法 + 猜测。",
+      "evidence": "Khan Academy 通用 top tips，适用于多种 R&W 题型。",
+      "source": "https://www.khanacademy.org/test-prep/sat-reading-and-writing/x0d47bcec73eb6c4b:advanced-expression-of-ideas-and-standard-english-conventions/x0d47bcec73eb6c4b:rhetorical-synthesis-3/a/rhetorical-synthesis-top-tips"
+    },
+    {
+      "question_type": "R&W / Command of Evidence（含图表）",
+      "tactic": "先读问题确认要找的是文字证据还是图表数据；定量证据题直接用图中数据补全句子，避免凭印象推断；注意题干常要求'支持/削弱'特定结论。",
+      "evidence": "College Board 官方 domain 描述（定位、解释、评估、整合文本与表格/柱状图/折线图信息）；PrepScholar 题型说明。策略细节为类型归纳，属第三方推断。",
+      "source": "https://satsuite.collegeboard.org/sat/whats-on-the-test/reading-writing"
+    },
+    {
+      "question_type": "R&W / Words in Context、Text Structure and Purpose、Cross-Text Connections、Transitions、Standard English Conventions",
+      "tactic": "按'题型分组、组内由易到难'的顺序做题；Words in Context 用上下文与词汇的高频率常用义判断；Transitions 先看前后句逻辑关系再选词；Conventions 先定位句子边界/结构/用法错误再改；Cross-Text Connections 先分别概括两文主旨再找关系。",
+      "evidence": "College Board 官方 domain 描述与'同类题型分组、从易到难'结构；具体解题步骤为常见备考共识（第三方），非官方逐题规则。",
+      "source": "https://satsuite.collegeboard.org/sat/whats-on-the-test/reading-writing"
+    },
+    {
+      "question_type": "Math / Desmos 选择性使用",
+      "tactic": "仅在'可图形化'题上优先用 Desmos：一次函数/方程组（点交点）、不等式（看阴影重叠）、截距、二次函数顶点与零点（点标签）、函数求值 f(3)、表格与回归 y1~mx1+b、mean()/median() 统计。决策规则：'画图是省时还是添乱？'——简单一次方程、平行/垂直线（斜率关系）、等价表达式（手算化简）、多数几何、Hard Module 2 代数题，优先符号推理；先预测再作图，作图后代回验证；注意括号、乘号、角度模式（度/弧度）、图形窗口。",
+      "evidence": "EdisonOS 2026 指南（2026-09-16），系统列出题型-技巧对照与'不要用 Desmos'清单；与 Princeton Review'善用工具'建议一致。",
+      "source": "https://www.edisonos.com/blog/desmos-online-graphing-calculator"
+    },
+    {
+      "question_type": "Math / 时间与取舍",
+      "tactic": "每题约 95 秒；Math 大致按难度递增，前段题与压轴题分值相同，不应在难题上超时；个人易错题放慢，不会的标记后猜。",
+      "evidence": "Princeton Review 个人难度顺序 + College Board/Princeton Review 时间数据。",
+      "source": "https://www.princetonreview.com/college-advice/is-the-dsat-harder"
+    }
+  ],
+  "common_traps": [
+    "以为'做得越多分越高'：得分只看答对题数，未完成/猜测的题不应挤占易得分题的时间。",
+    "把统计难度当成自己的难度：对多数人易的题对自己未必易，反之亦然。",
+    "Rhetorical Synthesis 中被'听起来通顺、语法正确'的选项迷惑——所有选项语法都对，必须只看信息是否达成目标且忠实于笔记。",
+    "Rhetorical Synthesis 目标含两部分时，只满足一部分的选项（看似合理）必须排除。",
+    "在生词、专业术语上纠结定义：考试不考术语解码，应抓主旨。",
+    "进入 Module 2 后试图返回 Module 1 检查：不可行（module 不可回看），Module 1 必须当场完成检查。",
+    "Desmos 使用陷阱：漏括号（(2x+3)^2 vs 2x+3^2）、乘号与变量 x 混淆、度/弧度模式错误、图形窗口未调整导致看不到关键点、过度依赖 slider。",
+    "忽略不计分预测题：预测题无标记，若不认真作答会损失潜在计分机会（无法区分）。",
+    "轻信非官方'题型巨变'传言：如某中文来源称'数学新增 15% 开放式建构反应题'，与官方'除 grid-in 外均为选择题'的权威描述冲突，应判为错误。"
+  ],
+  "pacing_rule": "R&W 约 71 秒/题、Math 约 95 秒/题；个人易/中档题放慢保证正确，难题>90 秒（Math）立即标记跳过并猜；每题必答，不留空；Module 1 当场检查（不可跨 module 返回）。",
+  "uncertainty": [
+    "easy_route_cap：Magoosh 估计较易 Module 2 单科上限约 660–700；新东方估计 Easy 路线总分上限约 1490；College Board 从未公布，数字仅为估算，且不同来源口径不同。",
+    "difficulty_band：进入 Hard/Easy 的 Module 1 正确率门槛（≥80% / <60%）为第三方估计，非官方；官方只说'表现好/差'不给定量阈值。",
+    "strategy_evidence：Khan Academy、Princeton Review 的策略有明确出处；但'Command of Evidence、Words in Context 等具体解题步骤'为常见备考共识的归纳，College Board 不发布逐题解题法；EDISONOS Desmos 指南为单一机构来源，未经官方逐条确认。",
+    "来源冲突：某中文来源声称'新增 15% 开放式建构反应题'，与 College Board/权威来源的题型结构（选择题 + 数学 grid-in）矛盾，应标为 conflicting 并丢弃。",
+    "预测题数量'每 module 2 道'来自 UWorld（2025-11），College Board 未在所查页面明确此数字，属可信第三方但非官方确认。"
+  ],
+  "mock_exam_implication": [
+    "模拟考须严格还原'module 不可回看'：考试逻辑应在提交 Module 1 后锁定，训练学生当场检查。",
+    "计分逻辑应体现'答错不扣分、不留空'，并植入每题必答的策略提示。",
+    "可加入 2 道/模块的无标记预测题演示，让学生习惯'每题都认真答'；但计分时需明确预测题不计分。",
+    "R&W 题目按题型分组、组内由易到难；Math 按难度递增排列——题库与组卷顺序应遵循该结构。",
+    "路由逻辑可采用'Module 1 正确率阈值'做 Hard/Easy 分流，但阈值须标注为可调的估算参数而非官方规则，并在 UI 上注明不确定性。",
+    "Desmos 工具应在模拟器中可用（内置或等价），并设置'适度使用'提示；同时给出简单题手算更快的反例训练。",
+    "解析与错题反馈应按题型给出循证策略（尤其 Rhetorical Synthesis 的两遍排除、严格核对目标；Math 的 Desmos 适用性判断），而非仅给答案。",
+    "选材优先 Bluebook Practice 7–11（尤其 2026-02 上线的 Practice 11，主要取自 2025 实考真题），旧题（Practice 1–3 已下架）难度失真。"
+  ],
+  "pretest_items": "每 module 约含 2 道不计分预测题（UWorld，2025-11；非 College Board 明确公布）。预测题无标记、学生无法识别，因此策略上必须每题认真作答；模拟考若植入预测题须在计分中排除，但不应让学生察觉。",
+  "sub_question_types": "R&W 四大 domain 下的子题型：Information and Ideas = Central Ideas and Details / Inferences / Command of Evidence（文字与定量图表）；Craft and Structure = Words in Context / Text Structure and Purpose / Cross-Text Connections；Expression of Ideas = Rhetorical Synthesis / Transitions；Standard English Conventions = Boundaries / Sentence Structure / Usage。Math 四大 domain：Algebra、Advanced Math、Problem-Solving and Data Analysis、Geometry and Trigonometry（题量约 13–15 / 13–15 / 5–7 / 5–7）。子题型名称来自 Khan Academy 官方合作课程与 UWorld，Math 题量来自 UWorld。",
+  "passage_structure": "R&W 每题配一段 25–150 词的短文或文对，题材为文学、历史/社科、人文、科学；'一题一文'结构取代纸考的长文多题，paired 'best evidence' 题型已取消（Princeton Review）。",
+  "question_ordering": "R&W：同类题型分组、组内从易到难（College Board 官方）；Math：整体大致按难度递增（Princeton Review，称 rough order of difficulty）。两种排序都不是严格统计刻度，学生应建立'个人难度顺序'。",
+  "tool_rules": "Bluebook 内置工具：Desmos 图像计算器（Math 全程可用，也可自带合规计算器）、屏幕参考公式表（reference sheet）、高亮与批注、答案排除器（answer eliminator）、Mark for Review 标记；module 内可跳转，但进入 Module 2 后不可返回 Module 1。纸笔草稿纸仍可使用。来源：Princeton Review、College Board/Bluebook、EdisonOS（2026-09）。",
+  "practice_test_version": "Bluebook 官方模考演进：Practice 1–4（初期）、5–6（2024-03，难度略高）；2025-02 下架 1–3、上新 7–10；2026-02 新增 Practice 11，主要取自 2025 实考真题、难度最接近实战。2026 备考应优先 Practice 7–11。来源：澜大新橙（2026-02-10），属第三方整理，需以 Bluebook 实际可用试卷为准。",
+  "route_threshold_status": "【非官方】College Board 只说明 Module 1 表现决定 Module 2 难度（更好→更难、更差→更易），未公布定量阈值。第三方估计：新东方在线（2025-10）称正确率≥80% 触发 Hard、<60% 锁 Easy；该说法未经官方确认，模拟器中只能作为可调的估算参数并显式标注不确定性。",
+  "uncertain": [
+    "easy_route_cap",
+    "difficulty_band",
+    "strategy_evidence"
+  ]
+}

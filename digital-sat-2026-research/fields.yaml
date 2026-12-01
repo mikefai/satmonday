@@ -1,0 +1,89 @@
+categories:
+  source:
+    - name: source_authority
+      description: "Whether the source is College Board/Bluebook official, a major test-prep provider, or an independent analysis."
+      detail_level: 简要
+    - name: source_url
+      description: "Direct URL for the evidence."
+      detail_level: 极简
+    - name: updated_date
+      description: "Publication or last-updated date, favoring 2025–2026."
+      detail_level: 简要
+
+  structure:
+    - name: section_module
+      description: "Which section and module the finding applies to."
+      detail_level: 简要
+    - name: question_type
+      description: "Specific question type or skill, when the item concerns one."
+      detail_level: 简要
+    - name: item_count
+      description: "Number of questions or scored items stated by the source."
+      detail_level: 简要
+    - name: timing
+      description: "Time allocated to the section, module, or item."
+      detail_level: 简要
+    - name: difficulty_band
+      description: "How difficulty is defined or distributed, including adaptive tier effects."
+      detail_level: 详细
+
+  scoring:
+    - name: scoring_treatment
+      description: "Whether an item/module is scored, unscored pretest, or affects routing."
+      detail_level: 详细
+    - name: score_range
+      description: "Scaled-score range and increments."
+      detail_level: 简要
+    - name: easy_route_cap
+      description: "Reported or inferred ceiling for the easier Module 2 path."
+      detail_level: 详细
+
+  guidance:
+    - name: official_guidance
+      description: "Exact advice or rules stated by College Board or Bluebook."
+      detail_level: 详细
+    - name: strategy_evidence
+      description: "Recommended tactics and the evidence behind them."
+      detail_level: 详细
+    - name: common_traps
+      description: "Known distractor patterns or mistakes."
+      detail_level: 详细
+    - name: pacing_rule
+      description: "Concrete time-management guidance."
+      detail_level: 简要
+
+  caveats:
+    - name: uncertainty
+      description: "Conflicts between sources, unofficial claims, or points where the simulator must choose a policy."
+      detail_level: 详细
+    - name: mock_exam_implication
+      description: "How the finding should shape the second SAT Monday mock exam."
+      detail_level: 详细
+
+  supplemental:
+    - name: pretest_items
+      description: "Whether unscored pretest items are present, how many, and whether they are identifiable."
+      detail_level: 详细
+    - name: sub_question_types
+      description: "Official sub-taxonomy beneath the four domains and four Math domains."
+      detail_level: 详细
+    - name: passage_structure
+      description: "Passage length and the one-question-per-stimulus pattern."
+      detail_level: 简要
+    - name: question_ordering
+      description: "Whether questions are ordered by difficulty and how strictly."
+      detail_level: 简要
+    - name: tool_rules
+      description: "Embedded tools available to students, including Desmos, reference sheet, and navigation aids."
+      detail_level: 详细
+    - name: practice_test_version
+      description: "Bluebook practice-test version context, especially the 2026 shift to Practice 11."
+      detail_level: 简要
+    - name: route_threshold_status
+      description: "Whether a module-routing threshold is officially published or only estimated by third parties."
+      detail_level: 详细
+
+uncertain:
+  - easy_route_cap
+  - difficulty_band
+  - strategy_evidence

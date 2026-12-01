@@ -1,0 +1,54 @@
+{
+  "source_authority": "本条为综合建议而非直接引证，依据分三层：①College Board 官方结构页与 Bluebook 说明（架构、时间、工具、导航约束）；②本次七项调研结果（架构、R&W 结构、Math 结构、难度与自适应、计分、循证策略、陷阱与节奏）；③模拟器自身既有实现（src/config.js 的 slot 表与路由配置、src/routing.js 的 IRT 路由、tools/calibrate.mjs 的锚点标定），因此每条建议都落到可直接改动的文件与字段上。",
+  "source_url": [
+    "https://satsuite.collegeboard.org/sat/whats-on-the-test/structure",
+    "https://satsuite.collegeboard.org/sat/whats-on-the-test/reading-writing",
+    "https://satsuite.collegeboard.org/practice/practice-tests/bluebook",
+    "https://about.collegeboard.org/bluebook",
+    "https://magoosh.com/sat/sat-score-calculator/",
+    "https://www.princetonreview.com/college-advice/is-the-dsat-harder",
+    "https://collegeprep.uworld.com/sat/test-format-and-sections/"
+  ],
+  "updated_date": "2026-12-01（本次调研综合结论）；所引用官方页为 2026 年现行版本；第三方口径最新至 2026-11。",
+  "section_module": "第二次模考必须与官方四模块结构一致：R&W M1（27 题/32 分钟）、R&W M2（27 题/32 分钟，easy 或 hard 版本）、10 分钟休息、Math M1（22 题/35 分钟）、Math M2（22 题/35 分钟，easy 或 hard 版本）。R&W 与 Math 独立路由，互不影响。模拟器现有 src/config.js 已按此建模（moduleSeconds: rw=1920、math=2100），Mock 2 不需要改动节配置，只需提供六套新的题库。",
+  "question_type": "R&W 必须覆盖全部 11 种子题型并遵守 slot 表的类型分布（见 src/config.js 的 RW_SLOTS）；Math 必须保持 MCQ 与 SPR 的比例，当前配置为每模块 17 MCQ + 5 SPR（全卷 34 + 10）。若 Mock 2 希望更贴近第三方统计的 33 MCQ + 11 SPR，可以整体调整，但单个模块内不要破坏 slot 顺序，因为 slot 顺序同时承载了'技能分组 + 组内由易到难'这一官方结构。",
+  "item_count": "全卷 98 题：R&W 54（每模块 27，其中 25 计分 + 2 预测）、Math 44（每模块 22，其中 20 计分 + 2 预测）。因此 Mock 2 需要新写 98 道题，而不是'复用 Mock 1 再改数字'。预测题插槽由 PRETEST_SLOTS 固定（rw: [8, 19]，math: [7, 19]），新旧两套卷应使用不同的预测题插槽位置，避免学生跨卷记住位置。",
+  "timing": "沿用现有 1920 秒 / 2100 秒模块计时与 600 秒休息，无需改动。但 Mock 2 应在结果页新增'单题耗时'视角（见 pacing_rule），这是现有 Mock 1 缺失的诊断维度。",
+  "difficulty_band": "难度分布沿用 src/config.js 的 difficultyCounts：R&W M1 为 8 易 / 11 中 / 6 难，M2 easy 为 12/10/3、M2 hard 为 3/9/13；Math M1 为 6/9/5，M2 easy 为 10/8/2、M2 hard 为 2/7/11。Mock 2 的题必须严格按这一分布标定 difficulty 与 irt.b（IRT_LIMITS.bands 给出了各难度带的 b 值区间：easy −2.5~−0.6、medium −0.6~0.8、hard 0.8~2.8），否则路由与分数校准都会偏移。",
+  "scoring_treatment": "沿用现有 IRT 计分与 theta 路由（src/routing.js：thetaCut rw=−0.15、math=0）。必须坚持两条：①预测题 scored: false 且不参与路由统计；②答错不扣分、留空不得分，结果页对未答题给出显著提示。不要引入第三方'错 ≤4 题进 hard'的原始分门槛作为硬规则——现有 IRT 路由在原理上更接近真实做法，且那些门槛彼此矛盾。",
+  "score_range": "200–800 / 400–1600，10 分增量，沿用现有 SCALE 配置与 thetaAnchors。注意 thetaAnchors 是用 tools/calibrate.mjs --real 对真实题库标定出来的；换用 Mock 2 题库后必须重新运行校准，否则 800 分可能不再可达（EAP 收缩会让满分落在 3.05 附近而非锚点值）。这是本次 Mock 2 最容易出错的环节。",
+  "easy_route_cap": "现有配置把较易路径上限设为可配置值（config.js 注释提到 'College Board 的 600-630 上限'）。第三方对真实上限的估计从 570 到 1490 冲突严重[不确定]。建议 Mock 2 保持与 Mock 1 相同的上限设定，并在结果页明确写出'上限为模拟设定，非官方数值'，不要因为新调研而改成某个具体第三方数字——那会把估算固化成事实。",
+  "official_guidance": [
+    "官方：每个 section 两个等长模块；模块1含易/中/难混合；依模块1表现，模块2变难或变易。",
+    "官方：R&W 题目按技能分组、组内由易到难；短文 25–150 词，题材含文学、历史/社科、人文、科学。",
+    "官方：数学全程可用计算器（Bluebook 内置 Desmos），提供公式表；SPR 接受整数、小数、假分数。",
+    "官方：答错不扣分；模块内可跳转与标记；进入模块2后不可返回模块1。",
+    "官方：R&W 64 分钟、Math 70 分钟、合计 134 分钟；两科之间 10 分钟休息。"
+  ],
+  "strategy_evidence": "对 Mock 2 设计最有用的五条证据：①R&W 中 Words in Context 是最高频题型（约 10–11 题/套，19.6%），语法两型合计约 13 题（约 25%）——因此 Mock 2 的 R&W 题库必须在这两个板块给足题量，否则诊断分辨率不足；②Rhetorical Synthesis 的'所有选项语法都正确'特性要求该题型的四个选项设计成'四个都语法正确、只有信息达成度不同'，这是最容易写错的一类；③Math 四大领域按 35%/35%/15%/15% 配额（全卷约 14/14/6/6），现有 slot 表已按 8/8/3/3 每模块实现，Mock 2 不要改动比例；④Desmos 全程可用意味着 Mock 2 的数学题不能靠'算术繁琐'制造难度，难度必须来自概念与建模；⑤单题分值约 10–30 分且非线性，因此 Mock 2 的题目难度标定（irt.b）比题目数量更影响最终分数的真实性。",
+  "common_traps": [
+    "直接把 Mock 1 的题目改数字复用：会破坏跨卷独立性，学生第二次做时记忆力干扰极大，模考价值归零。",
+    "换题库后忘记重跑 tools/calibrate.mjs：thetaAnchors 失配，800 分可能不可达，或满分只能拿到 780。",
+    "R&W 每模块题量凑到 27 但题型分布走形（例如 Words in Context 只给了 5 道）：诊断报告失真。",
+    "Rhetorical Synthesis 写成'一个正确 + 三个语法错误'：题型失效，训练不到真正的区分能力。",
+    "Math 用计算繁琐制造难度：与官方'全程可用计算器'的设计相悖，实际测的是手算而非数学能力。",
+    "预测题复用同一批题或同一插槽位置：跨卷记忆暴露。",
+    "R&W 短文超出 25–150 词：与官方格式不符，时间预算失真。",
+    "两卷共用同一个 localStorage key：一次尝试会覆盖另一次，历史记录串卷。"
+  ],
+  "pacing_rule": "Mock 2 的节奏训练目标应是'让学生看见自己的耗时结构'，因此需在每题记录进入/离开时间戳，结果页给出：单题耗时分布、超时题清单（R&W >90 秒、Math >120 秒）、按题型分组的平均耗时。对比 Mock 1 与 Mock 2 的耗时结构，是这套双卷设计最有价值的部分——单卷只能测水平，双卷才能测'节奏是否稳定'。",
+  "uncertainty": "①所有第三方阈值与上限均为估算且互相冲突，Mock 2 不应把任何一个固化进配置；②官方未公布各难度带题量与占比，现有 difficultyCounts 是模拟设定；③官方未确认预测题固定为每模块 2 道，现有 PRETEST_SLOTS 是模拟设定；④'Math 33 MCQ + 11 SPR' 为第三方统计，现有 34+10 的配置同样合理；⑤换题库后校准锚点必须重算，否则分数不可比——这是设计上唯一必须验证的硬约束。",
+  "mock_exam_implication": "具体落地清单（按依赖顺序）：①在 data/mock2/ 下新建六个题库文件，命名与导出对齐 Mock 1（RW_M1、RW_M2E、RW_M2H、MATH_M1、MATH_M2E、MATH_M2H）；②新建 data/mock2/index.js 导出 MOCK2_BANKS，复用 src/bank-resolve.js 的通用解析器；③在 src/config.js 增加 MOCK_REGISTRY（或等价结构），把 mockId 映射到 banks、试题元数据、以及独立的 STORAGE_KEY / HISTORY_KEY 后缀；④src/store.js 接受 mockId，使两卷的作答与历史互不覆盖；⑤src/main.js 的入口页增加 Mock 1 / Mock 2 选择器，并把所选 mockId 贯穿到 ExamController、ResultsView、PrintBuilder；⑥对 Mock 2 运行 tools/calibrate.mjs 重新求 thetaAnchors，确认满分可达；⑦在结果页加入'与另一套卷对比'的入口（同一学科的正确率与节奏对比）。",
+  "pretest_items": "Mock 2 应使用与 Mock 1 不同的预测题插槽位置（例如 rw: [6, 21]、math: [5, 20]），并确保这四道题本身是 Mock 2 独有的新题。预测题不计分、不参与路由，但在结果页交卷后可标注'这两道题在真实考试中可能不计分'作为认知训练，交卷前不得暴露。",
+  "sub_question_types": "Mock 2 的 R&W 题库必须逐 slot 对应 RW_SLOTS 中的 skill 字段，覆盖 WordsInContext、Boundaries、CentralIdeas、Transitions、TextStructurePurpose、FormStructure、CommandEvidenceTextual、CommandEvidenceQuantitative、Inferences、RhetoricalSynthesis、CrossTextConnections 全部 11 种；Math 题库逐 slot 对应 Algebra、AdvancedMath、ProblemSolvingData、GeometryTrig。缺任一 skill 都会让结果页的领域/技能诊断出现空档。",
+  "passage_structure": "R&W 每题配 25–150 词独立短文或文对，题材按官方四类（文学、历史/社科、人文、科学）轮转，并至少包含：2 道带表格/柱状图/折线图的 Command of Evidence 定量题、1 组 Cross-Text Connections 文对。这是 Mock 1 已有的结构，Mock 2 应保持同等覆盖密度，但题材池必须完全更换（例如 Mock 1 用温度阈值、票价系统，Mock 2 改用医学试验、城市排水、档案修复、候鸟迁徙等）。",
+  "question_ordering": "R&W 按 RW_SLOTS 的槽位顺序出题（同 skill 相邻、组内由易到难），Math 按难度大致递增（现有 slot 表已实现）。Mock 2 不要打乱槽位顺序，因为路由与诊断都依赖 slot 语义一致；若要体现'rough order'，应通过 irt.b 的轻微波动实现，而不是移动槽位。",
+  "tool_rules": "Mock 2 必须保留全部四件工具：Desmos（src/desmos.js）、答案排除器、Flag for Review、草稿纸（src/scratchpad.js），以及屏幕公式表。导航约束必须与 Mock 1 一致：模块内自由跳转，跨模块锁定。跨卷一致性很重要——如果 Mock 2 少一件工具，两卷的分数将不可比。",
+  "practice_test_version": "选材参照：Bluebook 于 2025-02 下架 Practice 1–3、上架 7–10，2026-02 新增 Practice 11（主要取自 2025 实考真题，难度最接近实战）。Mock 2 的难度标定应以 Practice 7–11 的难度感为参照，而不是旧卷；但题目必须原创，不得复制官方材料（版权与教学目的双重原因）。",
+  "route_threshold_status": "现有实现使用 IRT theta 切点（rw −0.15、math 0），等价原始分参考为 rw 16/25、math 13/20。第三方估算的 70%–80% 门槛与本实现大体一致（16/25=64%、13/20=65%，略宽松）。Mock 2 建议沿用同一组切点，以保证两卷分数可比；若调整，两卷必须同时调整并重跑校准。",
+  "uncertain": [
+    "easy_route_cap",
+    "difficulty_band",
+    "score_range"
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "source_authority": "以 College Board / Bluebook 官方页面为主要权威来源（How Are Scores Calculated、Understanding SAT Scores、How the SAT Is Structured），辅以 Magoosh（2026）、TestPrepToolkit 等主流备考机构分析，以及 SAT.UZ 等第三方计算工具估算；官方口径优先，第三方估算仅作对照。",
+  "source_url": "https://satsuite.collegeboard.org/scores/what-scores-mean/how-scores-calculated ; https://satsuite.collegeboard.org/sat/scores/understanding-scores ; https://satsuite.collegeboard.org/sat/whats-on-the-test/structure ; https://magoosh.com/sat/sat-score-calculator/ ; https://www.testpreptoolkit.com/sat-scores ; https://sat.uz/",
+  "updated_date": "官方页面为持续更新的现行版本；Magoosh 文章 2026-06-10（计分器）与 2026-09-09（出分时间）；PrepScholar 2024-10-15；其余为现行页面。整体以 2025–2026 资料为主。",
+  "section_module": "适用于阅读与写作（Reading and Writing）和数学（Math）两个科目；每个科目分为两个等长模块：Module 1（含易、中、难混合题，决定路由）与 Module 2（依 Module 1 表现自适应变难或变易）。",
+  "question_type": "本条目针对整体计分机制，不限定单一题型；涉及的选择题与数学学生作答填空题（student-produced response）均可计分，另涉及每模块中不计分的预试题（pretest questions）。",
+  "item_count": "阅读与写作 54 题（两个 32 分钟模块，每模块约 27 题；官方称每模块含 20–25 道计分题 + 2 道不计分预试题）；数学 44 题（两个 35 分钟模块，每模块约 22 题；同样含 2 道不计分预试题）；全卷共 98 题。",
+  "timing": "阅读与写作 64 分钟（两个 32 分钟模块）；数学 70 分钟（两个 35 分钟模块）；总计 134 分钟（2 小时 14 分钟），两科目之间有 10 分钟休息。",
+  "difficulty_band": "[不确定] 官方仅定性描述：Module 1 为易/中/难混合，Module 2 依 Module 1 表现为“更难”或“更易”版本；未公布固定难度分级、各难度题目数量或跨模块难度权重数值。官方强调无论进入哪条路径都存在一系列可能分数，且都能达到大学与职业准备基准（阅读写作 480、数学 530）。第三方给出的“答对 18+ 进难模块、低于 12 进易模块”等阈值均为估算而非官方规则。",
+  "scoring_treatment": "每个模块含 20–25 道计分题（operational questions）与 2 道不计分预试题（pretest questions）；预试题用于收集数据、不影响考生分数，且考生无法分辨，须一律认真作答。两个模块的计分题共同决定该科分数（“section score is based on how they did on all of the questions in both modules”）。Module 1 既计分又决定 Module 2 难度路由。采用项目反应理论（IRT）：分数取决于答对/答错题目的特征（如难度）以及答题模式显示猜测的概率，因此答对题数相同的两名考生科分数可能不同。答错不扣分，与留空同为 0 分。",
+  "score_range": "每科量表分 200–800，以 10 分为增量；总分 400–1600。成绩单同时给出 Score Range（同样条件下换一次考试分数可能波动的范围）与百分位。最低总分为 400（各科 200，即使全部答错）。",
+  "easy_route_cap": "[不确定] 官方立场：College Board 明确表示“无论学生看到哪个第二模块，都存在一系列可能的科分数”，不会因看到较易模块而吃亏、也不会因较难模块而占便宜，且两条路径都能达到基准，即官方不承认存在硬性封顶。第三方估算则相互冲突：SAT.UZ 称较易模块封顶 590 分（称 100% 答对也不能超过 590）；Magoosh 估算较易第二模块的科分“很可能封顶在 660–700（满分 800）”；坊间亦流传“较易模块封顶 600 分”的说法。College Board 未公布任何确切上限。模拟器须自行选择策略：或采用官方“无硬上限”口径，或按第三方估算设一经验上限并明确标注为推测。",
+  "official_guidance": "官方规则：多阶段自适应设计，每科两阶段；科分基于两个模块全部题目的表现；考生应对每一题都尽力（“students should try their best on every single question”）。无论路由到哪个第二模块，都可能取得一系列分数，且都能达到基准（阅读写作 480 / 数学 530）。评分使用 IRT，考虑题目难度与猜测概率，故答对题数相同分数可能不同。猜题优于留空，尤其当能排除一两个选项时。每模块 2 道预试题不计分，考生无法识别。数字考仍为 400–1600 量表，与纸考分数经两项一致性研究可比。成绩单含总分、科分、Score Range、百分位、8 个内容领域表现（Knowledge and Skills）与职业洞察；自 2027 年春季起新增 Science Practices and Foundations 分数（65–95），不计入总分、不寄送大学。",
+  "strategy_evidence": "[不确定] 与计分直接相关的可用策略：优先保证 Module 1 正确率，因为它是进入较难 Module 2、解锁高分区间的必要条件（Magoosh：Module 1 is where top scores get unlocked）；绝不空题，因无倒扣且官方明确建议猜测（College Board 官方 + Magoosh）；以 Bluebook 官方自适应全真模考作为分数预测的最佳依据（College Board / Magoosh）。证据强度不确定：官方仅给出原则性建议，未公布模块权重、IRT 参数或难度阈值，故具体“正确率—封顶”换算多来自第三方推断。",
+  "common_traps": "计分相关常见误区：（1）误以为进入较易模块会被硬性压分而放弃——官方明确否认；（2）误以为答对题数相同分数必相同——IRT 下题目难度不同则分数可不同；（3）在 Module 1 粗心失分，导致被路由到较易模块、压缩可得分空间；（4）留空不答——无倒扣，留空与答错同分，猜测更优；（5）试图分辨并跳过预试题——无法分辨，应全部认真作答；（6）套用旧纸考的固定“原始分—量表分”对照表——数字考因自适应与 IRT 不适用；（7）盲信网上相互矛盾的“封顶 590/600/660–700”数字，而不注明其为第三方估算。",
+  "pacing_rule": "阅读写作每模块 32 分钟约 27 题（平均约 71 秒/题）；数学每模块 35 分钟约 22 题（平均约 95 秒/题）；两科目间 10 分钟休息。因无倒扣，应确保每题都作答、不空题，并按官方建议在模块内回看与改答案。",
+  "uncertainty": "主要冲突与不确定点：较易模块上限存在官方“无硬封顶”与第三方 590/600/660–700 等多种估算的冲突；College Board 未公布 IRT 公式、各题权重、模块间精确权重比例或难度分档阈值；预试题数量为官方披露的“每模块 2 道”，但哪些题为预试题考生不可知；分数换算随考试场次因等值（equating）而微调；部分中文网络资料声称“逐题自适应”“速度分”“基础题占 40%”等，与官方“模块级（分段）自适应”口径不符，属不可靠信息，应舍弃。",
+  "mock_exam_implication": "第二次 SAT Monday 模考设计建议：（1）严格采用官方自适应结构——阅读写作两模块各 32 分钟共 54 题，数学两模块各 35 分钟共 44 题，Module 1 后按表现路由较易/较难 Module 2，中间 10 分钟休息；（2）计分采用 IRT 思路，按题目难度加权而非仅数答对题数，并可植入每模块 2 道不计分预试题（考生无法分辨）；（3）成绩报告输出总分 400–1600（10 分增量）、各科 200–800，并附分数区间、百分位与 8 个内容领域表现，便于定位弱项；（4）较易模块上限采用官方“无硬性封顶”立场；如需设定经验上限，应明确标注为[不确定]推测，切勿硬性锁死 590 或 600；（5）在讲评中强调 Module 1 的重要性、不空题、猜测策略与配速；（6）若模考定位覆盖 2027 春季以后，可加入 Science Practices and Foundations 分数（65–95，不计入总分），若仅针对 2026 则可不启用。",
+  "uncertain": [
+    "easy_route_cap",
+    "difficulty_band",
+    "strategy_evidence"
+  ]
+}
